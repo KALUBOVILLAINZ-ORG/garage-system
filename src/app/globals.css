@@ -13,3 +13,26 @@ body {
     padding-bottom: 0;
   }
 }
+
+:root {
+  --bg: #0a0a0a;
+  --surface: #131313;
+  --text: #f5f5f2;
+  --muted: rgba(245, 245, 242, 0.62);
+  --line: rgba(245, 245, 242, 0.14);
+  --brand: #e10600;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+::selection {
+  background: var(--brand);
+  color: #fff;
+}
