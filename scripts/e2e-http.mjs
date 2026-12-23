@@ -41,7 +41,7 @@ const created = await check('create booking', '/api/bookings', {
   headers: { 'Idempotency-Key': `e2e-${Date.now()}` },
   body: JSON.stringify({
     serviceId: 'full-service', customerName: 'E2E Customer', phone: '0771234567',
-    vehiclePlate: 'E2E-1234', vehicleModel: 'Test Car', date, timeSlot: '8:00 AM', notes: 'e2e',
+    vehiclePlate: 'E2E-1234', vehicleModel: 'Test Car', date, timeSlot: '8:00 AM', notes: 'e2e', privacyConsent: true, marketingOptIn: false,
   }),
 }, 201);
 const booking = created.body.booking;

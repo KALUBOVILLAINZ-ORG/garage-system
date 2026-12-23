@@ -1,11 +1,11 @@
 import { staffFromRequest } from '@/server/auth';
 import { ApiError } from '@/server/booking-service';
-import { errorResponse, readJsonBody, requirePermission } from '@/server/http';
+import { assertSameOrigin, errorResponse, readJsonBody, requirePermission } from '@/server/http';
 import { validateExport } from '@/lib/export';
 export const dynamic='force-dynamic';
 /** Validate-only backup import check (owner). Applying a restore is a
  * deliberate separate step; nothing is mutated here. */
-export async function POST(request:Request){try{
+export async function POST(request:Request){try{assertSameOrigin(request);
  requirePermission(staffFromRequest(request),'data.export');
  const body=await readJsonBody(request,1_048_576);
  const result=validateExport(body);

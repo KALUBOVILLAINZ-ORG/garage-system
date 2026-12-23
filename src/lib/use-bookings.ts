@@ -120,7 +120,7 @@ export function useBookings() {
 
 /** POST a booking to the API; returns null when unavailable (local fallback). */
 export async function createBookingViaApiClient(
-  input: Record<string, string>,
+  input: Record<string, unknown>,
 ): Promise<Booking | null> {
   try {
     const res = await fetch('/api/bookings', {

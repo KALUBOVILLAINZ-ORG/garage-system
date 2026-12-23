@@ -1,7 +1,7 @@
 # Garage System
 
 A customisable garage platform template: one codebase configured per garage —
-commercial website, online booking, customer portal and staff workshop
+commercial website, online booking, Customer Portal and Staff Portal
 queue — as a mobile-first PWA.
 
 > **Branch note:** this branch extends the Day 1–2 work on `main`
@@ -21,7 +21,7 @@ Known failures/unverified items are tracked in
 2. **Services** (`/services`) — catalogue with guide prices and durations.
 3. **Booking** (`/book?service=<id>`) — validated request form with slot
    capacity, closed-day and consultation-only rules.
-4. **Customer portal** (`/portal`) — private by design: no account and
+4. **Customer Portal** (`/portal`) — private by design: no account and
    no public booking list. Nothing is shown until reference + phone
    verify; then only that booking, its estimate approval/decline,
    cancel option, and history for the same phone + plate are visible.
@@ -38,7 +38,7 @@ Known failures/unverified items are tracked in
    export/import.
 8. **Customers/vehicles** (`/staff/customers`) — records derived from
    bookings with per-vehicle service history and search (staff-only);
-   the portal shows history only for a verified phone + plate.
+   the Customer Portal shows history only for a verified phone + plate.
 9. **Reports** (`/staff/reports`) — daily sales, collected/pending
    payments, status counts, service mix, 7-day sales bars (no chart deps).
 10. **Notification outbox** (`/staff/outbox`) — booking confirmation and
@@ -60,7 +60,7 @@ Known failures/unverified items are tracked in
 
 A booking made in `/book` can be tracked in `/portal` after reference +
 phone verification, and appears in the staff queue. Demo seed bookings
-are staff-side only and never appear in the customer portal. Payment is pay-at-garage only; there is no
+are staff-side only and never appear in the Customer Portal. Payment is pay-at-garage only; there is no
 card form and no fake payment flow.
 
 ## Demo vs production — read this
@@ -181,7 +181,7 @@ garage, real prices, or a production system.
   table in migration 004); printable layout is a tax invoice only when
   tax registration is configured — otherwise labelled demo/guide.
 - Booking calendar/bay schedule at `/staff/calendar`.
-- Customer portal vehicle-passport consent is a **proposal preview**
+- Customer Portal vehicle-passport consent is a **proposal preview**
   saved in the browser only; no cross-garage network exists.
 - PostgreSQL ops repository is row-level where feasible with JSONB
   fallback for orphan demo cards; live PostgreSQL remains unverified
@@ -203,3 +203,13 @@ garage, real prices, or a production system.
   checks against a running demo server.
 - Tests 46/46 at this batch; see `docs/KNOWN_ISSUES.md` / Issue #1
   for failed/unverified items. Main untouched; no merge.
+
+
+## Privacy and security (Sri Lanka PDPA)
+
+Privacy notice at `/privacy`; booking consent is explicit and separate
+from optional marketing opt-in; verified customers can exercise data
+rights in the Customer Portal and staff review them at
+`/staff/privacy`. See `docs/PRIVACY.md` and `docs/SECURITY.md`.
+Legal review by a qualified Sri Lankan lawyer is required before a
+real deployment — this is not legal advice.

@@ -2,7 +2,7 @@ import { STATUS_FLOW, type BookingStatus } from '@/lib/bookings';
 import { staffFromRequest } from '@/server/auth';
 import { ApiError, createBookingViaApi } from '@/server/booking-service';
 import { getBookingsRepository } from '@/server/bookings-repository';
-import { errorResponse, readJsonBody, requirePermission } from '@/server/http';
+import { errorResponse, maskBookingForRole, readJsonBody, requirePermission } from '@/server/http';
 import { clientKey, rateLimit } from '@/server/rate-limit';
 import { notificationFor } from '@/lib/notifications';
 import { getOpsRepository } from '@/server/ops-repository';
@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request: Request) {
   try {
-    requirePermission(staffFromRequest(request),'booking.view');
+    const staff = requirePermission(staffFromRequest(request),'booking.view');
     const params = new URL(request.url).searchParams;
     const status = params.get('status') ?? undefined;
     if (status && ![...STATUS_FLOW, 'cancelled'].includes(status as BookingStatus)) {
@@ -30,7 +30,8 @@ export async function GET(request: Request) {
       date: params.get('date') ?? undefined,
       query,
     });
-    return Response.json({ dataMode: repo.mode, bookings });
+    await getOpsRepository().audit({actor:staff.username,actorRole:staff.role,action:'booking.list.view',entity:'booking',entityId:'list',detail:{count:bookings.length,masked:staff.role==='mechanic'}}).catch(()=>{});
+    return Response.json({ dataMode: repo.mode, bookings: bookings.map((b) => maskBookingForRole(b, staff.role)) });
   } catch (error) {
     return errorResponse(error);
   }

@@ -118,7 +118,7 @@ export function sessionCookieHeader(token: string, secure: boolean): string {
     `${SESSION_COOKIE}=${token}`,
     'Path=/',
     'HttpOnly',
-    'SameSite=Lax',
+    'SameSite=Strict',
     `Max-Age=${SESSION_TTL_SECONDS}`,
     ...(secure ? ['Secure'] : []),
   ].join('; ');
@@ -129,7 +129,7 @@ export function clearSessionCookieHeader(secure: boolean): string {
     `${SESSION_COOKIE}=`,
     'Path=/',
     'HttpOnly',
-    'SameSite=Lax',
+    'SameSite=Strict',
     'Max-Age=0',
     ...(secure ? ['Secure'] : []),
   ].join('; ');

@@ -1,4 +1,5 @@
 import { garage } from '../config/garage.ts';
+import { makeConsent, type ConsentRecord } from './privacy.ts';
 
 /**
  * Demo booking domain.
@@ -73,6 +74,7 @@ export type Booking = {
   status: BookingStatus;
   createdAt: string; // ISO timestamp
   source: 'seed' | 'customer';
+  consent?: ConsentRecord;
 };
 
 export type BookingInput = {
@@ -84,6 +86,10 @@ export type BookingInput = {
   date: string;
   timeSlot: string;
   notes: string;
+  /** Explicit consent to booking processing (privacy notice). */
+  privacyConsent: boolean;
+  /** Optional marketing opt-in; never required, default false. */
+  marketingOptIn: boolean;
 };
 
 export type BookingErrors = Partial<Record<keyof BookingInput, string>>;
@@ -171,6 +177,11 @@ export function validateBooking(
     errors.notes = 'Keep notes under 500 characters.';
   }
 
+  if (input.privacyConsent !== true) {
+    errors.privacyConsent =
+      'Please accept the privacy notice so we can process your booking.';
+  }
+
   return errors;
 }
 
@@ -189,16 +200,17 @@ export function createBooking(
     id: `booking-${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`,
     reference: makeReference(input.date, sameDay + 1),
     serviceId: input.serviceId,
-    customerName: input.customerName.trim(),
+    customerName: input.customerName.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 120),
     phone: input.phone.trim(),
     vehiclePlate: input.vehiclePlate.trim().toUpperCase(),
     vehicleModel: input.vehicleModel.trim(),
     date: input.date,
     timeSlot: input.timeSlot,
-    notes: input.notes.trim(),
+    notes: input.notes.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 500),
     status: 'requested',
     createdAt: now.toISOString(),
     source: 'customer',
+    consent: makeConsent(input.marketingOptIn === true, now),
   };
 }
 

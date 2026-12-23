@@ -22,7 +22,7 @@ test('duplicate, weak password and last-owner protections denied', async () => {
   await assert.rejects(() => repo.create({
     username: 'demo-staff', role: 'manager', password: 'long-password-1',
   }), /already exists/);
-  assert.match(validateNewStaffUser({ username: 'ok-user', role: 'manager', password: 'short' }) ?? '', /10/);
+  assert.match(validateNewStaffUser({ username: 'ok-user', role: 'manager', password: 'short' }) ?? '', /12/);
   const [owner] = await repo.list();
   await assert.rejects(() => repo.setActive(owner.id, false), /last active owner/);
   await assert.rejects(() => repo.setRole(owner.id, 'manager'), /last active owner/);

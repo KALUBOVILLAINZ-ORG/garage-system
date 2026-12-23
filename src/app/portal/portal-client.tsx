@@ -43,6 +43,10 @@ export function PortalClient() {
   const [consents, setConsents] = useState<PassportConsent[]>([]);
   const [passportGarage, setPassportGarage] = useState('');
   const [passportMsg, setPassportMsg] = useState('');
+  const [rightsType, setRightsType] = useState('access');
+  const [rightsNote, setRightsNote] = useState('');
+  const [rightsMsg, setRightsMsg] = useState('');
+  const [rightsExport, setRightsExport] = useState('');
 
   useEffect(() => {
     if (!tracked) return;
@@ -257,6 +261,73 @@ export function PortalClient() {
               ))}
             </div>
           )}
+
+          <h2 className={styles.sectionTitle}>Your privacy rights</h2>
+          <p className={styles.hint}>
+            Under Sri Lanka&apos;s Personal Data Protection Act you can
+            request access to your data, correction, erasure, restriction,
+            objection, or stop marketing. Requests are reviewed by staff;
+            records the law requires us to keep may be retained, with the
+            reason explained. See the <Link href="/privacy">privacy notice</Link>.
+          </p>
+          <form className={styles.form} aria-label="Privacy rights request"
+            onSubmit={async (e) => {
+              e.preventDefault(); setRightsMsg(''); setRightsExport('');
+              try {
+                const res = await fetch('/api/privacy-rights', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    type: rightsType, reference: tracked.reference,
+                    phone, note: rightsNote,
+                  }),
+                });
+                const data = await res.json() as {
+                  message?: string; error?: string;
+                  export?: unknown;
+                };
+                if (!res.ok) throw new Error(data.error ?? 'Request failed.');
+                setRightsMsg(data.message ?? 'Request received and queued for review.');
+                if (data.export) {
+                  setRightsExport(JSON.stringify(data.export, null, 2));
+                }
+              } catch (err) {
+                setRightsMsg(err instanceof Error ? err.message : 'Request failed. Please call the garage.');
+              }
+            }}>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="rights-type">Request</label>
+              <select id="rights-type" className={styles.select}
+                value={rightsType} onChange={(e) => setRightsType(e.target.value)}>
+                <option value="access">Access / export my data</option>
+                <option value="rectification">Correct my data</option>
+                <option value="erasure">Erase my data</option>
+                <option value="restriction">Restrict processing</option>
+                <option value="objection">Object to processing</option>
+                <option value="marketing-opt-out">Stop marketing messages</option>
+              </select>
+            </div>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="rights-note">
+                Details <span className={styles.hint}>(optional)</span>
+              </label>
+              <input id="rights-note" className={styles.input} maxLength={500}
+                value={rightsNote} onChange={(e) => setRightsNote(e.target.value)}
+                placeholder="e.g. Correct my phone number" />
+            </div>
+            <div className={`${styles.actions} ${styles.fullWidth}`}>
+              <button type="submit" className={styles.primary}>Send request</button>
+            </div>
+            {rightsMsg ? (
+              <p className={`${styles.hint} ${styles.fullWidth}`} role="status">{rightsMsg}</p>
+            ) : null}
+            {rightsExport ? (
+              <pre className={`${styles.summary} ${styles.fullWidth}`}
+                style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                {rightsExport}
+              </pre>
+            ) : null}
+          </form>
 
           <h2 className={styles.sectionTitle}>
             Vehicle passport — preview (proposal)

@@ -1,12 +1,13 @@
 import { staffFromRequest } from '@/server/auth';
 import { ApiError } from '@/server/booking-service';
-import { errorResponse, readJsonBody, requireStaff } from '@/server/http';
+import { assertSameOrigin, errorResponse, readJsonBody, requireStaff } from '@/server/http';
 import { getOpsRepository } from '@/server/ops-repository';
 import { getStaffUsersRepository } from '@/server/staff-users';
 
 export const dynamic = 'force-dynamic';
 export async function POST(request: Request) {
   try {
+    assertSameOrigin(request);
     const staff = staffFromRequest(request);
     requireStaff(staff);
     const body = await readJsonBody(request) as Record<string, unknown>;

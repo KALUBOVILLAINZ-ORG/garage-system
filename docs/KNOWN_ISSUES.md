@@ -22,6 +22,25 @@ sync in both directions.
 
 ## Open — unverified (not yet proven)
 
+- [x] **Naming/gate:** Customer Portal / Staff Portal naming applied
+  in nav, headings, metadata and login; Customer Portal button removed
+  from the Staff Portal gate.
+- [x] **PDPA privacy/security batch:** `/privacy` notice, explicit
+  booking consent + separate marketing opt-in with stored proof,
+  verified rights requests (access export, rectification, erasure
+  review with legal-hold explanation, restriction, objection,
+  marketing opt-out), staff privacy queue, CSRF origin checks,
+  login/track lockout, HSTS/COOP/CORP, SameSite=Strict session,
+  mechanic PII masking, 12+ password policy, docs/PRIVACY.md +
+  docs/SECURITY.md, migration 007. Tests 52/52, build passes, HTTP
+  denial checks pass (no-consent 422, wrong-phone rights 404,
+  unauthenticated rights list 401, cross-origin mutation 403).
+- [ ] **Legal review required.** PDPA notice, lawful bases, retention
+  periods, DPO duties and breach notification timelines need review
+  by a qualified Sri Lankan lawyer (and accountant for tax retention)
+  before any real deployment. Controller/DPO placeholders must be
+  replaced with the legal entity details.
+
 - [x] **Portal privacy fixed.** The portal previously listed demo
   bookings and all vehicle history. It now shows nothing until
   reference + phone verify, then only that booking, its estimate,

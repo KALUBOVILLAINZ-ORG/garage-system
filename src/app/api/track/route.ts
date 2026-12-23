@@ -3,7 +3,7 @@ import { phoneMatches } from '@/server/auth';
 import { ApiError } from '@/server/booking-service';
 import { getBookingsRepository } from '@/server/bookings-repository';
 import { errorResponse, readJsonBody } from '@/server/http';
-import { clientKey, rateLimit } from '@/server/rate-limit';
+import { clientKey, lockoutStatus, rateLimit, recordFailure, recordSuccess } from '@/server/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +14,9 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(request: Request) {
   try {
+    const lockKey = clientKey(request, 'track-fail');
+    const lock = lockoutStatus(lockKey);
+    if (lock.locked) throw new ApiError(429, `Too many failed tracking attempts. Retry in ${lock.retryAfterSeconds}s.`);
     const limit = rateLimit(clientKey(request, 'track'), 20, 5 * 60_000);
     if (!limit.allowed) {
       throw new ApiError(429, `Too many tracking attempts. Retry in ${limit.retryAfterSeconds}s.`);
@@ -27,8 +30,10 @@ export async function POST(request: Request) {
     const repo = getBookingsRepository();
     const booking = await repo.get(reference);
     if (!booking || booking.source === 'seed' || booking.reference !== reference || !phoneMatches(booking.phone, phone)) {
+      recordFailure(lockKey);
       throw new ApiError(404, 'No booking matches that reference and phone.');
     }
+    recordSuccess(lockKey);
     const all = await repo.list({});
     const history = verifiedVehicleHistory(all.filter((b) => b.source !== 'seed'), booking);
     return Response.json({ dataMode: repo.mode, booking, history });

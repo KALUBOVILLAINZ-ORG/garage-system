@@ -25,6 +25,15 @@ export type GarageConfig = {
     closedWeekdays: number[];
   };
   services: GarageService[];
+  privacy: {
+    /** Data controller identity shown in the privacy notice. */
+    controllerName: string;
+    controllerAddress: string;
+    /** Data Protection Officer / privacy contact (configure before launch). */
+    dpoName: string;
+    dpoEmail: string;
+    dpoPhone: string;
+  };
 };
 
 export const garage = {
@@ -43,6 +52,13 @@ export const garage = {
     timeSlots: ['8:00 AM', '10:00 AM', '1:00 PM', '3:00 PM'],
     capacityPerSlot: 2,
     closedWeekdays: [0],
+  },
+  privacy: {
+    controllerName: 'Apex Auto Care (demo preset — replace with the legal entity name)',
+    controllerAddress: 'Colombo, Sri Lanka',
+    dpoName: 'Privacy contact (configure DPO_NAME before launch)',
+    dpoEmail: 'privacy@example.invalid',
+    dpoPhone: '+94 77 123 4567',
   },
   services: [
     {

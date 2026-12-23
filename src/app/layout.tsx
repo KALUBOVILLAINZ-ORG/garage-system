@@ -5,6 +5,7 @@ import { Providers } from './providers';
 import { AppNav } from '@/components/app-nav';
 import { ServiceWorker } from '@/components/service-worker';
 import { garage } from '@/config/garage';
+import Link from "next/link";
 
 // Free Google Fonts, downloaded at build time and self-hosted by Next.js:
 // visitors' browsers never contact Google and no login is involved.
@@ -36,6 +37,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ServiceWorker />
           <AppNav />
           {children}
+          <footer style={{ padding: '24px', textAlign: 'center', fontSize: '0.85rem' }}>
+            <Link href="/privacy">Privacy notice</Link>
+            {' · '}
+            <Link href="/portal">Customer Portal</Link>
+            {' · '}
+            <Link href="/staff">Staff Portal</Link>
+          </footer>
         </Providers>
       </body>
     </html>

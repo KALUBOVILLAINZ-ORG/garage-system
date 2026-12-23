@@ -41,6 +41,13 @@ export function parseBookingInput(body: unknown): BookingInput {
       input[field] = value;
     }
   }
+  for (const field of ['privacyConsent', 'marketingOptIn'] as const) {
+    const value = record[field];
+    if (value === undefined) input[field] = false;
+    else if (typeof value !== 'boolean') {
+      throw new ApiError(400, `Field "${field}" must be a boolean.`);
+    } else input[field] = value;
+  }
   return input;
 }
 

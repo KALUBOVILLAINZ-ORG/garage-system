@@ -2,12 +2,12 @@ import { staffFromRequest } from '@/server/auth';
 import { createApprovalToken } from '@/server/approval-link';
 import { ApiError } from '@/server/booking-service';
 import { getBookingsRepository } from '@/server/bookings-repository';
-import { errorResponse, readJsonBody, requirePermission } from '@/server/http';
+import { assertSameOrigin, errorResponse, readJsonBody, requirePermission } from '@/server/http';
 import { getOpsRepository } from '@/server/ops-repository';
 import { jobTotals } from '@/lib/job-card';
 export const dynamic='force-dynamic';
 /** Staff creates a signed customer approval link for a sent estimate. */
-export async function POST(request:Request){try{
+export async function POST(request:Request){try{assertSameOrigin(request);
  const staff=requirePermission(staffFromRequest(request),'jobcard.edit');
  const body=await readJsonBody(request) as Record<string,unknown>;
  const bookingId=String(body.bookingId??'');

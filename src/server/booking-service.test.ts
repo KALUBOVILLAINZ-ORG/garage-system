@@ -13,6 +13,8 @@ const valid = {
   date: '2026-12-28', // Monday
   timeSlot: garage.booking.timeSlots[0],
   notes: '',
+  privacyConsent: true,
+  marketingOptIn: false,
 };
 
 test('creates a booking through the API service', async () => {

@@ -26,6 +26,8 @@ const validInput: BookingInput = {
   date: TOMORROW,
   timeSlot: '8:00 AM',
   notes: '',
+  privacyConsent: true,
+  marketingOptIn: false,
 };
 
 test('valid booking passes validation', () => {

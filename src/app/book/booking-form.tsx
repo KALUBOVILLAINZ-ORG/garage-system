@@ -35,6 +35,8 @@ export function BookingForm() {
     date: todayIso(),
     timeSlot: garage.booking.timeSlots[0],
     notes: '',
+    privacyConsent: false,
+    marketingOptIn: false,
   }));
   const [errors, setErrors] = useState<BookingErrors>({});
   const [confirmed, setConfirmed] = useState<Booking | null>(null);
@@ -48,7 +50,8 @@ export function BookingForm() {
   const set = (field: keyof BookingInput) => (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
   ) => {
-    setInput((prev) => ({ ...prev, [field]: event.target.value }));
+    const value = event.target instanceof HTMLInputElement && event.target.type === 'checkbox' ? event.target.checked : event.target.value;
+    setInput((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
@@ -96,10 +99,10 @@ export function BookingForm() {
         </div>
         <div className={styles.actions}>
           <Link href={`/portal?reference=${encodeURIComponent(confirmed.reference)}`} className={styles.primary}>
-            Track it in the portal
+            Track it in the Customer Portal
           </Link>
           <Link href="/staff" className={styles.secondary}>
-            See the staff queue
+            Open the Staff Portal
           </Link>
           <button
             type="button"
@@ -280,6 +283,38 @@ export function BookingForm() {
             aria-describedby={describedBy('notes')}
           />
           {fieldError('notes')}
+        </div>
+
+        <div className={`${styles.field} ${styles.fullWidth}`}>
+          <label className={styles.label} htmlFor="privacyConsent">
+            <input
+              id="privacyConsent"
+              type="checkbox"
+              checked={input.privacyConsent}
+              onChange={set('privacyConsent')}
+              aria-invalid={Boolean(errors.privacyConsent)}
+              aria-describedby={describedBy('privacyConsent')}
+            />{' '}
+            I agree to the processing of my name, phone and vehicle details
+            to handle this booking, as described in the{' '}
+            <Link href="/privacy">privacy notice</Link>. We do not sell
+            your data, and no account is created.
+          </label>
+          {fieldError('privacyConsent')}
+        </div>
+
+        <div className={`${styles.field} ${styles.fullWidth}`}>
+          <label className={styles.label} htmlFor="marketingOptIn">
+            <input
+              id="marketingOptIn"
+              type="checkbox"
+              checked={input.marketingOptIn}
+              onChange={set('marketingOptIn')}
+            />{' '}
+            Optional: send me service reminders and offers. You can opt
+            out at any time in the Customer Portal; this is never required
+            to book.
+          </label>
         </div>
 
         {service ? (

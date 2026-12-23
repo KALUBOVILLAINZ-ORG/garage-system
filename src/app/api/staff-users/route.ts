@@ -1,6 +1,6 @@
 import { staffFromRequest } from '@/server/auth';
 import { ApiError } from '@/server/booking-service';
-import { errorResponse, readJsonBody, requirePermission } from '@/server/http';
+import { assertSameOrigin, errorResponse, readJsonBody, requirePermission } from '@/server/http';
 import { getOpsRepository } from '@/server/ops-repository';
 import { getStaffUsersRepository } from '@/server/staff-users';
 import { isStaffRole } from '@/lib/roles';
@@ -17,6 +17,7 @@ export async function GET(request: Request) {
 }
 export async function POST(request: Request) {
   try {
+    assertSameOrigin(request);
     const staff = requirePermission(staffFromRequest(request), 'staff.manage');
     const body = await readJsonBody(request) as Record<string, unknown>;
     const repo = getStaffUsersRepository();
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
 }
 export async function PATCH(request: Request) {
   try {
+    assertSameOrigin(request);
     const staff = requirePermission(staffFromRequest(request), 'staff.manage');
     const body = await readJsonBody(request) as Record<string, unknown>;
     const id = String(body.id ?? '');

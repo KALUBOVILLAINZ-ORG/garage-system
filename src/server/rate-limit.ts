@@ -28,3 +28,42 @@ export function clientKey(request: Request, scope: string): string {
   const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
   return `${scope}:${forwarded || 'local'}`;
 }
+
+/**
+ * Failure lockout with exponential backoff for login/track: after
+ * `threshold` failures the key is locked for baseMs, doubling each
+ * further failure up to maxMs. Success clears the counter.
+ */
+type FailBucket = { failures: number; lockedUntil: number };
+const failBuckets = new Map<string, FailBucket>();
+
+export function lockoutStatus(
+  key: string,
+  now = Date.now(),
+): { locked: boolean; retryAfterSeconds: number } {
+  const bucket = failBuckets.get(key);
+  if (!bucket || bucket.lockedUntil <= now) {
+    return { locked: false, retryAfterSeconds: 0 };
+  }
+  return { locked: true, retryAfterSeconds: Math.ceil((bucket.lockedUntil - now) / 1000) };
+}
+
+export function recordFailure(
+  key: string,
+  threshold = 5,
+  baseMs = 30_000,
+  maxMs = 15 * 60_000,
+  now = Date.now(),
+): void {
+  const bucket = failBuckets.get(key) ?? { failures: 0, lockedUntil: 0 };
+  bucket.failures += 1;
+  if (bucket.failures >= threshold) {
+    const backoff = Math.min(maxMs, baseMs * 2 ** (bucket.failures - threshold));
+    bucket.lockedUntil = now + backoff;
+  }
+  failBuckets.set(key, bucket);
+}
+
+export function recordSuccess(key: string): void {
+  failBuckets.delete(key);
+}

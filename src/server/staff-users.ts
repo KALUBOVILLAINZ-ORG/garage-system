@@ -18,7 +18,7 @@ export function validateNewStaffUser(input: Partial<CreateStaffUserInput>): stri
     return 'Username must be 3–40 letters, numbers, dots, dashes or underscores.';
   }
   if (!isStaffRole(input.role)) return 'Choose a valid role.';
-  if (!input.password || input.password.length < 10) return 'Password must be at least 10 characters.';
+  if (!input.password || input.password.length < 12) return 'Password must be at least 12 characters.';
   if (input.password.length > 200) return 'Password is too long.';
   if ((input.displayName ?? '').length > 80) return 'Display name is too long.';
   return null;
@@ -79,7 +79,7 @@ export class MemoryStaffUsersRepository implements StaffUsersRepository {
     return { username: u.username, demo: u.demo, role: u.role, userId: u.id, displayName: u.displayName };
   }
   async changePassword(username: string, current: string, next: string) {
-    if (next.length < 10 || next.length > 200) throw new Error('New password must be 10–200 characters.');
+    if (next.length < 12 || next.length > 200) throw new Error('New password must be 12–200 characters.');
     const u = this.users.find((x) => x.username === username.trim().toLowerCase());
     if (!u || !u.active || !verifyPassword(current, u.passwordHash)) return false;
     u.passwordHash = hashPassword(next); u.passwordChangedAt = new Date().toISOString();
@@ -142,7 +142,7 @@ export class PostgresStaffUsersRepository implements StaffUsersRepository {
     } catch { return null; }
   }
   async changePassword(username: string, current: string, next: string) {
-    if (next.length < 10 || next.length > 200) throw new Error('New password must be 10–200 characters.');
+    if (next.length < 12 || next.length > 200) throw new Error('New password must be 12–200 characters.');
     const identity = await this.authenticate(username, current);
     if (!identity) return false;
     await this.db.query(

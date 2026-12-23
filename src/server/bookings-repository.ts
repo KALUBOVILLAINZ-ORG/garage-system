@@ -71,6 +71,7 @@ type Row = {
   phone: string; vehicle_plate: string; vehicle_model: string;
   booking_date: string | Date; time_slot: string; notes: string;
   status: BookingStatus; source: 'seed' | 'customer'; created_at: string | Date;
+  consent?: Booking['consent'] | null;
 };
 
 function rowToBooking(row: Row): Booking {
@@ -83,7 +84,7 @@ function rowToBooking(row: Row): Booking {
     customerName: row.customer_name, phone: row.phone,
     vehiclePlate: row.vehicle_plate, vehicleModel: row.vehicle_model,
     date, timeSlot: row.time_slot, notes: row.notes, status: row.status,
-    source: row.source, createdAt,
+    source: row.source, createdAt, consent: row.consent ?? undefined,
   };
 }
 
@@ -123,12 +124,12 @@ export class PostgresBookingsRepository implements BookingsRepository {
         const { rows } = await this.db.query(
           `INSERT INTO bookings (id, reference, service_id, customer_name, phone,
              vehicle_plate, vehicle_model, booking_date, time_slot, notes, status,
-             source, idempotency_key, created_at)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *`,
+             source, idempotency_key, created_at, consent)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15::jsonb) RETURNING *`,
           [booking.id, booking.reference, booking.serviceId, booking.customerName,
            booking.phone, booking.vehiclePlate, booking.vehicleModel, booking.date,
            booking.timeSlot, booking.notes, booking.status, booking.source,
-           idempotencyKey ?? null, booking.createdAt]);
+           idempotencyKey ?? null, booking.createdAt, JSON.stringify(booking.consent ?? null)]);
         return { booking: rowToBooking(rows[0]), created: true };
       } catch (error) {
         const code = (error as { code?: string }).code;

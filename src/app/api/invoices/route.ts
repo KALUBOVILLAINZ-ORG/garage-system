@@ -1,10 +1,10 @@
 import { buildInvoice } from '@/lib/invoice';import { staffFromRequest } from '@/server/auth';
 import { ApiError } from '@/server/booking-service';import { getBookingsRepository } from '@/server/bookings-repository';
-import { errorResponse, readJsonBody, requirePermission } from '@/server/http';import { getOpsRepository } from '@/server/ops-repository';
+import { assertSameOrigin, errorResponse, readJsonBody, requirePermission } from '@/server/http';import { getOpsRepository } from '@/server/ops-repository';
 export const dynamic='force-dynamic';
 /** Issue an invoice number for a job card. Body {bookingId}. Tax-invoice
  * status only when settings tax rate >0 and TAX_REGISTERED=1. */
-export async function POST(request:Request){try{const staff=requirePermission(staffFromRequest(request),'payment.record');
+export async function POST(request:Request){try{assertSameOrigin(request);const staff=requirePermission(staffFromRequest(request),'payment.record');
  const body=await readJsonBody(request) as Record<string,unknown>;
  const bookingId=typeof body.bookingId==='string'?body.bookingId:'';
  const booking=await getBookingsRepository().get(bookingId);if(!booking)throw new ApiError(404,'Booking not found.');
