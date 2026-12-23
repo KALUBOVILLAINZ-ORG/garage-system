@@ -25,7 +25,7 @@ sync in both directions.
   are written but no `docker compose up --build` run has been verified
   in this environment.
 - [ ] **PostgreSQL live mode unverified.** Repository + migrations
-  (`db/migrations/001`, `002`) exist, but no live PostgreSQL run
+  (`db/migrations/001`, `002`, `003`) exist, but no live PostgreSQL run
   (booking create/list/advance against a real database) has been
   verified. API verified only in `demo-memory` mode.
 - [ ] **Visual check unverified.** No desktop/mobile screenshots of the
@@ -41,10 +41,10 @@ sync in both directions.
 
 ## Open — demo limits (by design, not production)
 
-- [ ] Job cards, inventory and settings persist in browser
-  `localStorage` only. Production shape is in
-  `db/migrations/002_job_cards_inventory.sql`; repositories/APIs for
-  them are not wired yet.
+- [ ] Job cards/inventory/settings now sync to staff-only `/api/ops`
+  (demo-memory or PostgreSQL `ops_documents` JSONB bridge, migration
+  003) with browser fallback. Row-level repositories over migration
+  002 tables and live PostgreSQL verification remain open.
 - [ ] Staff auth is scaffolding: single env-configured account, no user
   table/roles/MFA/password reset/audit writes. See `docs/AUTH.md`.
   Demo account is off in production unless `ALLOW_DEMO_STAFF_LOGIN=1`.
@@ -53,7 +53,8 @@ sync in both directions.
 - [ ] Settings preview does not re-skin the whole app yet (booking form
   and job-card tax read saved settings; landing/nav still read
   `src/config/garage.ts`).
-- [ ] No real notifications (SMS/WhatsApp/email), payment gateway,
+- [ ] Notifications queue in outbox only; no provider sending worker
+  (WhatsApp/SMS/email), payment gateway,
   invoice numbering/tax registration, or customer accounts. Payments
   are recorded pay-at-garage/bank-transfer only.
 - [ ] Modular packages and vehicle passport are proposals only

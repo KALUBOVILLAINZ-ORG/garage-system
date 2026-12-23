@@ -35,9 +35,21 @@ Known failures/unverified items are tracked in
 7. **Settings preview** (`/staff/settings`) — garage profile/branding/
    services/booking rules/tax editable in the browser with JSON
    export/import.
-8. **API** — `GET /api/health`, staff auth (`/api/auth/login|logout|me`),
+8. **Customers/vehicles** (`/staff/customers`) — records derived from
+   bookings with per-vehicle service history and search; portal shows
+   vehicle history too.
+9. **Reports** (`/staff/reports`) — daily sales, collected/pending
+   payments, status counts, service mix, 7-day sales bars (no chart deps).
+10. **Notification outbox** (`/staff/outbox`) — booking confirmation and
+    status-change WhatsApp templates queued on API events. Nothing sends
+    without a provider + worker; status stays `queued`, never faked.
+11. **Setup preview** (`/staff/setup`) — garage-type presets and
+    Web/POS/Pro package toggles (proposals) gating staff modules in demo.
+12. **API** — `GET /api/health`, staff auth (`/api/auth/login|logout|me`),
    `GET|POST /api/bookings`, `GET|PATCH /api/bookings/[id]`
-   (`action: advance|cancel`), `POST /api/track` (reference + phone).
+   (`action: advance|cancel`), `POST /api/track` (reference + phone), staff-only `GET|PUT /api/ops`
+   (job cards/inventory/settings sync), `GET /api/customers`,
+   `GET /api/reports`, `GET /api/notifications`.
    Booking list and advance are staff-only; create/track are
    rate-limited; bodies are size-limited. UI is API-first with graceful
    local demo fallback, labelled in the UI.
@@ -65,9 +77,11 @@ card form and no fake payment flow.
   outside production or with `ALLOW_DEMO_STAFF_LOGIN=1`. No user table,
   roles, MFA, password reset or audit writes yet — see `docs/AUTH.md`.
   Do not expose a real deployment until those are in place.
-- **Job cards / inventory / settings are browser-demo storage.**
-  Production schema is in `db/migrations/002_job_cards_inventory.sql`;
-  their repositories/APIs are not wired yet.
+- **Job cards / inventory / settings sync to the ops API**
+  (`/api/ops`, staff-only) with browser storage as labelled fallback.
+  Server mode is demo-memory without `DATABASE_URL`; PostgreSQL mode
+  stores them via `ops_documents` JSONB (migration 003) as a bridge to
+  the normalized schema in migration 002. Live PostgreSQL unverified.
 - The shipped preset "Apex Auto Care" is fictional (`isDemo: true` in
   `src/config/garage.ts`). Prices/estimates are guide demo values, not a
   real garage, tax invoice or quote.
@@ -89,6 +103,9 @@ values to re-skin the whole app, including the PWA manifest.
 - `src/server/auth.ts` — scrypt password verification, signed staff
   sessions, customer phone verification; `rate-limit.ts`/`http.ts` —
   API guards.
+- `src/lib/customers.ts` / `reports.ts` / `notifications.ts` /
+  `modules.ts` — derived customer/vehicle records, tested report
+  aggregation, outbox templates/dedupe, package entitlements.
 - `src/server/` — repository interface with in-memory and PostgreSQL
   implementations, plus the API service layer (input parsing, errors,
   transitions).
