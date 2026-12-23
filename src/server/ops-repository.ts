@@ -6,6 +6,7 @@ import { deriveCustomers } from '../lib/customers.ts';
 import type { Booking } from '../lib/bookings.ts';
 import { makeInvoiceNumber, nextInvoiceSequence } from '../lib/invoice.ts';
 import type { RightsRequest } from '../lib/privacy.ts';
+import { getDbPool } from './db.ts';
 export type OpsState={jobCards:Record<string,JobCard>;inventory:InventoryState;settings:GarageSettings;outbox:OutboxMessage[];rightsRequests:RightsRequest[]};
 export type AuditEntry={id:string;actor:string;actorRole:string;action:string;entity:string;entityId:string;detail:Record<string,unknown>;createdAt:string};
 export interface OpsRepository{readonly mode:'demo-memory'|'postgresql';get():Promise<OpsState>;put(patch:Partial<OpsState>):Promise<OpsState>;enqueue(m:OutboxMessage):Promise<OutboxMessage[]>;
@@ -81,14 +82,70 @@ export class PostgresOpsRepository implements OpsRepository{readonly mode='postg
   const {rows}=await this.db.query('INSERT INTO invoice_sequences(year,next_value) VALUES($1,2) ON CONFLICT(year) DO UPDATE SET next_value=invoice_sequences.next_value+1 RETURNING next_value',[year]);
   return makeInvoiceNumber(year,Number(rows[0].next_value)-1);}}
 let singleton:OpsRepository|undefined;
-export function getOpsRepository():OpsRepository{if(singleton)return singleton;const url=process.env.DATABASE_URL;if(!url){singleton=new MemoryOpsRepository();return singleton;}
- // eslint-disable-next-line @typescript-eslint/no-require-imports
- const {Pool}=require('pg') as typeof import('pg');singleton=new PostgresOpsRepository(new Pool({connectionString:url}) as unknown as Q);return singleton;}
+export function getOpsRepository():OpsRepository{if(singleton)return singleton;const pool=getDbPool();if(!pool){singleton=new MemoryOpsRepository();return singleton;}singleton=new PostgresOpsRepository(pool as unknown as Q);return singleton;}
+const isObj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const str=(v:unknown,max:number)=>typeof v==='string'&&v.length<=max;
+const num=(v:unknown,min:number,max:number)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+const int=(v:unknown,min:number,max:number)=>Number.isInteger(v)&&num(v,min,max);
+/**
+ * Deep allowlist validation for ops sync. The previous shallow check let
+ * any staff session with one permission write arbitrary job-card /
+ * inventory JSON (negative payments, forged approvals, oversold stock,
+ * prototype keys). Every field is now type/range/enum checked and
+ * unknown fields are dropped (mass-assignment defence).
+ */
 export function validateOpsPatch(body:unknown):Partial<OpsState>{
- if(!body||typeof body!=='object'||Array.isArray(body))throw new Error('Body must be an object.');
- const b=body as Record<string,unknown>;const patch:Partial<OpsState>={};
- if(b.jobCards!==undefined){if(!b.jobCards||typeof b.jobCards!=='object'||Array.isArray(b.jobCards))throw new Error('jobCards must be an object.');patch.jobCards=b.jobCards as OpsState['jobCards'];}
- if(b.inventory!==undefined){const inv=b.inventory as InventoryState;if(!Array.isArray(inv?.parts)||!Array.isArray(inv?.movements))throw new Error('inventory needs parts and movements.');patch.inventory=inv;}
- if(b.settings!==undefined){const v=validateSettings(b.settings);if(!v.ok)throw new Error(v.error);patch.settings=v.settings;}
+ if(!isObj(body))throw new Error('Body must be an object.');
+ const patch:Partial<OpsState>={};
+ if(body.jobCards!==undefined){
+  if(!isObj(body.jobCards))throw new Error('jobCards must be an object.');
+  const entries=Object.entries(body.jobCards);
+  if(entries.length>500)throw new Error('Too many job cards.');
+  const cards:OpsState['jobCards']={};
+  for(const [key,raw] of entries){
+   if(!isObj(raw)||raw.bookingId!==key)throw new Error('Job card key must match bookingId.');
+   if(!['draft','sent','approved','declined'].includes(String(raw.approval)))throw new Error('Invalid approval state.');
+   if(!int(raw.discountLkr,0,100_000_000))throw new Error('Invalid discount.');
+   if(!Array.isArray(raw.lines)||raw.lines.length>200)throw new Error('Invalid job lines.');
+   if(!Array.isArray(raw.payments)||raw.payments.length>200)throw new Error('Invalid payments.');
+   const lines=raw.lines.map((l:unknown)=>{
+    if(!isObj(l)||!str(l.id,80)||!['service','labour','part','other'].includes(String(l.kind))
+     ||!str(l.description,160)||!num(l.quantity,0.01,999)||!int(l.unitPriceLkr,0,100_000_000)
+     ||(l.partId!==undefined&&!str(l.partId,80)))throw new Error('Invalid job line.');
+    return {id:l.id as string,kind:l.kind as never,description:l.description as string,
+     quantity:l.quantity as number,unitPriceLkr:l.unitPriceLkr as number,
+     ...(l.partId?{partId:l.partId as string}:{})};});
+   const payments=raw.payments.map((pay:unknown)=>{
+    if(!isObj(pay)||!str(pay.id,80)
+     ||!['cash','bank-transfer','card-at-garage'].includes(String(pay.method))
+     ||!int(pay.amountLkr,1,100_000_000)||!str(pay.note??'',200)
+     ||!str(pay.recordedAt,40))throw new Error('Invalid payment.');
+    return {id:pay.id as string,method:pay.method as never,amountLkr:pay.amountLkr as number,
+     note:(pay.note as string)??'',recordedAt:pay.recordedAt as string};});
+   cards[key]={bookingId:key,approval:raw.approval as never,discountLkr:raw.discountLkr as number,
+    lines,payments,updatedAt:str(raw.updatedAt,40)?raw.updatedAt as string:new Date().toISOString()};}
+  patch.jobCards=cards;}
+ if(body.inventory!==undefined){
+  const inv=body.inventory;
+  if(!isObj(inv)||!Array.isArray(inv.parts)||!Array.isArray(inv.movements))throw new Error('inventory needs parts and movements.');
+  if(inv.parts.length>1000||inv.movements.length>5000)throw new Error('Inventory payload too large.');
+  const parts=inv.parts.map((part:unknown)=>{
+   if(!isObj(part)||!str(part.id,80)||!str(part.sku,60)||!str(part.name,160)||!str(part.unit,30)
+    ||!int(part.costLkr,0,100_000_000)||!int(part.priceLkr,0,100_000_000)
+    ||!num(part.stock,0,1_000_000)||!num(part.reorderAt,0,1_000_000))throw new Error('Invalid part (stock cannot be negative).');
+   return {id:part.id as string,sku:part.sku as string,name:part.name as string,unit:part.unit as string,
+    costLkr:part.costLkr as number,priceLkr:part.priceLkr as number,stock:part.stock as number,reorderAt:part.reorderAt as number};});
+  const partIds=new Set(parts.map(x=>x.id));
+  const movements=inv.movements.map((m:unknown)=>{
+   if(!isObj(m)||!str(m.id,80)||!str(m.partId,80)||!partIds.has(m.partId as string)
+    ||!num(m.delta,-1_000_000,1_000_000)||m.delta===0
+    ||!['opening','received','issued-to-job','returned-from-job','adjustment'].includes(String(m.reason))
+    ||!str(m.note??'',200)||!str(m.recordedAt,40)
+    ||(m.bookingId!==undefined&&!str(m.bookingId,80)))throw new Error('Invalid stock movement.');
+   return {id:m.id as string,partId:m.partId as string,delta:m.delta as number,reason:m.reason as never,
+    note:(m.note as string)??'',recordedAt:m.recordedAt as string,
+    ...(m.bookingId?{bookingId:m.bookingId as string}:{})};});
+  patch.inventory={parts,movements};}
+ if(body.settings!==undefined){const v=validateSettings(body.settings);if(!v.ok)throw new Error(v.error);patch.settings=v.settings;}
  if(Object.keys(patch).length===0)throw new Error('Nothing to update: send jobCards, inventory or settings.');
  return patch;}

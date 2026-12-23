@@ -9,6 +9,7 @@ import {
 import styles from '../../app.module.css';
 import { PrivacyAgreementButton } from '@/components/privacy-agreement-dialog';
 import { useLocale } from '@/components/locale-provider';
+import { parseSafeJson } from '@/lib/file-security';
 
 export function SettingsClient() {
   const { t } = useLocale();
@@ -36,7 +37,7 @@ export function SettingsClient() {
 
   const onImport = () => {
     try {
-      const result = validateSettings(JSON.parse(importText));
+      const result = validateSettings(parseSafeJson(importText, 262_144));
       if (!result.ok) { setMessage(`Import rejected: ${result.error}`); return; }
       setSettings(result.settings);
       saveSettings(result.settings);

@@ -12,6 +12,7 @@ export function rateLimit(
   windowMs: number,
   now = Date.now(),
 ): { allowed: boolean; retryAfterSeconds: number } {
+  if (buckets.size > 10_000) buckets.clear(); // bound memory under flood
   const bucket = buckets.get(key);
   if (!bucket || bucket.resetAt <= now) {
     buckets.set(key, { count: 1, resetAt: now + windowMs });
@@ -25,8 +26,15 @@ export function rateLimit(
 }
 
 export function clientKey(request: Request, scope: string): string {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return `${scope}:${forwarded || 'local'}`;
+  // X-Forwarded-For is attacker-controlled unless a trusted reverse
+  // proxy overwrites it. Trusting it by default lets one attacker mint
+  // unlimited rate-limit identities (and lock out victims). Only honour
+  // it with TRUST_PROXY=1 behind such a proxy.
+  if (process.env.TRUST_PROXY === '1') {
+    const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+    if (forwarded && /^[0-9a-fA-F.:]{3,45}$/.test(forwarded)) return `${scope}:${forwarded}`;
+  }
+  return `${scope}:local`;
 }
 
 /**
@@ -55,6 +63,7 @@ export function recordFailure(
   maxMs = 15 * 60_000,
   now = Date.now(),
 ): void {
+  if (failBuckets.size > 10_000) failBuckets.clear();
   const bucket = failBuckets.get(key) ?? { failures: 0, lockedUntil: 0 };
   bucket.failures += 1;
   if (bucket.failures >= threshold) {

@@ -1,4 +1,6 @@
 import { ApiError } from './booking-service.ts';
+import { assertSafeJson, downloadHeaders } from '../lib/file-security.ts';
+export { downloadHeaders };
 
 export const MAX_BODY_BYTES = 16_384;
 
@@ -11,9 +13,19 @@ export async function readJsonBody(request: Request, maxBytes = MAX_BODY_BYTES):
   if (text.length > maxBytes) {
     throw new ApiError(413, 'Request body is too large.');
   }
+  // Reject non-JSON content types on mutations (form-post CSRF/smuggling).
+  const contentType = request.headers.get('content-type') ?? '';
+  if (text && !contentType.toLowerCase().includes('application/json')) {
+    throw new ApiError(415, 'Content-Type must be application/json.');
+  }
   try {
-    return JSON.parse(text) as unknown;
-  } catch {
+    const value = JSON.parse(text) as unknown;
+    assertSafeJson(value); // prototype-pollution keys / deep nesting
+    return value;
+  } catch (error) {
+    if (error instanceof Error && /forbidden|nested|too large/.test(error.message)) {
+      throw new ApiError(400, error.message);
+    }
     throw new ApiError(400, 'Request body must be valid JSON.');
   }
 }
@@ -25,7 +37,8 @@ export function errorResponse(error: unknown): Response {
       { status: error.status },
     );
   }
-  console.error(error);
+  // Redacted server log: never write tokens, passwords or phone numbers.
+  console.error(redactForLog(error instanceof Error ? error.message : String(error)));
   return Response.json({ error: 'Internal server error.' }, { status: 500 });
 }
 
@@ -76,4 +89,11 @@ export function maskBookingForRole(booking: Booking, role: string): Booking {
     phone: maskPhone(booking.phone),
     notes: '',
   };
+}
+
+export function redactForLog(text: string): string {
+  return text
+    .replace(/(password|token|secret|authorization)[^\s]*/gi, '$1=[redacted]')
+    .replace(/\b(?:\+?94|0)7\d{8}\b/g, '[phone]')
+    .slice(0, 500);
 }

@@ -1,3 +1,4 @@
+import { getDbPool } from './db.ts';
 import {
   STAFF_PRIVACY_AGREEMENT_VERSION, staffAckIsCurrent,
   type StaffPrivacyAck,
@@ -70,13 +71,9 @@ export class PostgresPrivacyAckRepository implements PrivacyAckRepository {
 let singleton: PrivacyAckRepository | undefined;
 export function getPrivacyAckRepository(): PrivacyAckRepository {
   if (singleton) return singleton;
-  const url = process.env.DATABASE_URL;
-  if (!url) { singleton = new MemoryPrivacyAckRepository(); return singleton; }
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { Pool } = require('pg') as typeof import('pg');
-  singleton = new PostgresPrivacyAckRepository(
-    new Pool({ connectionString: url }) as unknown as Q,
-  );
+  const pool = getDbPool();
+  if (!pool) { singleton = new MemoryPrivacyAckRepository(); return singleton; }
+  singleton = new PostgresPrivacyAckRepository(pool as unknown as Q);
   return singleton;
 }
 

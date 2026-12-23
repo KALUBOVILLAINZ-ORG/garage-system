@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 
 /**
  * Staff session auth scaffolding — honest scope:
@@ -37,6 +37,7 @@ export function demoLoginAllowed(env: NodeJS.ProcessEnv = process.env): boolean 
   return env.ALLOW_DEMO_STAFF_LOGIN === '1' || env.NODE_ENV !== 'production';
 }
 
+const DUMMY_HASH = hashPassword('timing-equalisation-dummy', 'ffeeddccbbaa99887766554433221100');
 export const DEMO_STAFF = { username: 'demo-staff', password: 'demo-garage-2026' } as const;
 
 export function authenticateStaff(
@@ -47,14 +48,18 @@ export function authenticateStaff(
   const configuredUser = env.STAFF_USERNAME;
   const configuredHash = env.STAFF_PASSWORD_HASH;
   if (configuredUser && configuredHash) {
-    if (username === configuredUser && verifyPassword(password, configuredHash)) {
+    // Always run scrypt so unknown usernames take the same time as a
+    // wrong password (no user-enumeration timing oracle).
+    const ok = verifyPassword(password, username === configuredUser ? configuredHash : DUMMY_HASH);
+    if (username === configuredUser && ok) {
+      if (env.STAFF_ROLE && !isStaffRole(env.STAFF_ROLE)) return null; // fail closed
       return { username, demo: false, role: isStaffRole(env.STAFF_ROLE) ? env.STAFF_ROLE : 'owner' };
     }
     return null;
   }
   if (demoLoginAllowed(env)
     && username === DEMO_STAFF.username
-    && password === DEMO_STAFF.password) {
+    && verifyPassword(password, hashPassword(DEMO_STAFF.password, '00112233445566778899aabbccddeeff'))) {
     return { username, demo: true, role: 'owner' };
   }
   return null;
@@ -77,6 +82,8 @@ export function createSessionToken(
     role: identity.role,
     userId: identity.userId,
     displayName: identity.displayName,
+    jti: randomUUID(),
+    iat: nowSeconds,
     exp: nowSeconds + SESSION_TTL_SECONDS,
   })).toString('base64url');
   const signature = createHmac('sha256', sessionSecret(env)).update(payload).digest('base64url');
@@ -102,12 +109,17 @@ export function verifySessionToken(
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {
     const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
-      sub?: unknown; demo?: unknown; exp?: unknown; role?: unknown; userId?: unknown; displayName?: unknown;
+      sub?: unknown; demo?: unknown; exp?: unknown; role?: unknown; userId?: unknown; displayName?: unknown; jti?: unknown; iat?: unknown;
     };
     if (typeof data.sub !== 'string' || typeof data.exp !== 'number' || data.exp <= nowSeconds) {
       return null;
     }
-    return { username: data.sub, demo: data.demo === true, role: isStaffRole(data.role) ? data.role : 'owner', userId: typeof data.userId === 'string' ? data.userId : undefined, displayName: typeof data.displayName === 'string' ? data.displayName : undefined };
+    // Fail closed: a token without a valid role is never promoted.
+    if (!isStaffRole(data.role)) return null;
+    if (typeof data.jti === 'string' && revokedJtis.has(data.jti)) return null;
+    if (revokedBefore.has(data.sub) && typeof data.iat === 'number'
+      && data.iat <= (revokedBefore.get(data.sub) ?? 0)) return null;
+    return { username: data.sub, demo: data.demo === true, role: data.role, userId: typeof data.userId === 'string' ? data.userId : undefined, displayName: typeof data.displayName === 'string' ? data.displayName : undefined };
   } catch {
     return null;
   }
@@ -153,4 +165,31 @@ export function phoneMatches(stored: string, supplied: string): boolean {
   const a = digits(stored);
   const b = digits(supplied);
   return a.length >= 9 && a === b;
+}
+
+/**
+ * Session revocation (per-process; revoked_sessions table is the
+ * production shape in migration 009). Logout revokes the token id;
+ * password change revokes every session issued up to now for the user.
+ */
+const revokedJtis = new Set<string>();
+const revokedBefore = new Map<string, number>();
+export function revokeSessionToken(token: string | undefined): void {
+  if (!token) return;
+  try {
+    const data = JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString('utf8')) as { jti?: unknown };
+    if (typeof data.jti === 'string') {
+      if (revokedJtis.size > 10_000) revokedJtis.clear();
+      revokedJtis.add(data.jti);
+    }
+  } catch { /* malformed token: nothing to revoke */ }
+}
+export function revokeAllSessions(username: string, nowSeconds = Math.floor(Date.now() / 1000)): void {
+  revokedBefore.set(username, nowSeconds);
+}
+export function sessionTokenFromRequest(request: Request): string | undefined {
+  const cookie = request.headers.get('cookie') ?? '';
+  const match = cookie.split(';').map((c) => c.trim())
+    .find((c) => c.startsWith(`${SESSION_COOKIE}=`));
+  return match?.slice(SESSION_COOKIE.length + 1);
 }

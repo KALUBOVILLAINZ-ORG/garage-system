@@ -196,9 +196,12 @@ export function createBooking(
   now = new Date(),
 ): Booking {
   const sameDay = existing.filter((b) => b.date === input.date).length;
+  // Unguessable suffix: sequential references alone would let attackers
+  // enumerate the day's bookings and brute-force phone pairs.
+  const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
   return {
     id: `booking-${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`,
-    reference: makeReference(input.date, sameDay + 1),
+    reference: `${makeReference(input.date, sameDay + 1)}-${suffix}`,
     serviceId: input.serviceId,
     customerName: input.customerName.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 120),
     phone: input.phone.trim(),

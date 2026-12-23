@@ -51,20 +51,30 @@ export function parseBookingInput(body: unknown): BookingInput {
   return input;
 }
 
+// Serialises check-then-create so parallel requests cannot both pass
+// the capacity check for the last slot (race condition). Per-process;
+// PostgreSQL deployments should also add an advisory lock per
+// date+slot in the repository transaction (docs/SECURITY.md).
+let createChain: Promise<unknown> = Promise.resolve();
 export async function createBookingViaApi(
   repo: BookingsRepository,
   body: unknown,
   idempotencyKey?: string,
   today = todayIso(),
 ) {
-  const input = parseBookingInput(body);
-  const existing = await repo.list({ date: input.date });
-  const errors = validateBooking(input, existing, today);
-  if (Object.keys(errors).length > 0) {
-    const slotFull = errors.timeSlot?.includes('fully booked');
-    throw new ApiError(slotFull ? 409 : 422, 'Booking validation failed.', errors);
-  }
-  return repo.create(input, idempotencyKey);
+  const run = async () => {
+    const input = parseBookingInput(body);
+    const existing = await repo.list({ date: input.date });
+    const errors = validateBooking(input, existing, today);
+    if (Object.keys(errors).length > 0) {
+      const slotFull = errors.timeSlot?.includes('fully booked');
+      throw new ApiError(slotFull ? 409 : 422, 'Booking validation failed.', errors);
+    }
+    return repo.create(input, idempotencyKey);
+  };
+  const result = createChain.then(run, run);
+  createChain = result.catch(() => undefined);
+  return result;
 }
 
 export async function transitionBooking(

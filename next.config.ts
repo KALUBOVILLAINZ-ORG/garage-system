@@ -31,6 +31,7 @@ export default function config(phase: string): NextConfig {
         "connect-src 'self'",
         "worker-src 'self'",
         "manifest-src 'self'",
+        "object-src 'none'",
         "frame-ancestors 'none'",
         "base-uri 'self'",
         "form-action 'self'",

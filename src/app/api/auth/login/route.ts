@@ -3,7 +3,7 @@ import {
   isSecureRequest, sessionCookieHeader, DEMO_STAFF,
 } from '@/server/auth';
 import { ApiError } from '@/server/booking-service';
-import { errorResponse, readJsonBody } from '@/server/http';
+import { assertSameOrigin, errorResponse, readJsonBody } from '@/server/http';
 import { clientKey, lockoutStatus, rateLimit, recordFailure, recordSuccess } from '@/server/rate-limit';
 import { getOpsRepository } from '@/server/ops-repository';
 import { getStaffUsersRepository } from '@/server/staff-users';
@@ -12,6 +12,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
+    assertSameOrigin(request);
     const lockKey = clientKey(request, 'login-fail');
     const lock = lockoutStatus(lockKey);
     if (lock.locked) throw new ApiError(429, `Too many failed sign-in attempts. Retry in ${lock.retryAfterSeconds}s.`);

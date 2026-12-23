@@ -1,3 +1,4 @@
+import { getDbPool } from './db.ts';
 import { hashPassword, verifyPassword, type StaffIdentity } from './auth.ts';
 import { isStaffRole, type StaffRole } from '../lib/roles.ts';
 
@@ -75,7 +76,8 @@ export class MemoryStaffUsersRepository implements StaffUsersRepository {
   }
   async authenticate(username: string, password: string) {
     const u = this.users.find((x) => x.username === username.trim().toLowerCase());
-    if (!u || !u.active || !verifyPassword(password, u.passwordHash)) return null;
+    const ok = verifyPassword(password, u?.passwordHash ?? hashPassword('dummy', 'ffeeddccbbaa99887766554433221100'));
+    if (!u || !u.active || !ok) return null;
     return { username: u.username, demo: u.demo, role: u.role, userId: u.id, displayName: u.displayName };
   }
   async changePassword(username: string, current: string, next: string) {
@@ -127,6 +129,14 @@ export class PostgresStaffUsersRepository implements StaffUsersRepository {
     return rows[0] ? pub(rowUser(rows[0])) : null;
   }
   async setRole(id: string, role: StaffRole) {
+    if (role !== 'owner') {
+      const owners = await this.db.query(
+        "SELECT COUNT(*)::int AS n FROM staff_users WHERE role='owner' AND active AND id<>$1", [id]);
+      const target = await this.db.query('SELECT role FROM staff_users WHERE id=$1', [id]);
+      if (target.rows[0]?.role === 'owner' && Number(owners.rows[0].n) === 0) {
+        throw new Error('Cannot demote the last active owner.');
+      }
+    }
     const { rows } = await this.db.query(
       'UPDATE staff_users SET role=$2 WHERE id=$1 RETURNING *', [id, role]);
     return rows[0] ? pub(rowUser(rows[0])) : null;
@@ -135,7 +145,7 @@ export class PostgresStaffUsersRepository implements StaffUsersRepository {
     try {
       const { rows } = await this.db.query(
         'SELECT * FROM staff_users WHERE lower(username)=lower($1) LIMIT 1', [username.trim()]);
-      if (!rows[0]) return null;
+      if (!rows[0]) { verifyPassword(password, hashPassword('dummy', 'ffeeddccbbaa99887766554433221100')); return null; }
       const u = rowUser(rows[0]);
       if (!u.active || !verifyPassword(password, u.passwordHash)) return null;
       return { username: u.username, demo: false, role: u.role, userId: u.id, displayName: u.displayName };
@@ -154,10 +164,8 @@ export class PostgresStaffUsersRepository implements StaffUsersRepository {
 let singleton: StaffUsersRepository | undefined;
 export function getStaffUsersRepository(): StaffUsersRepository {
   if (singleton) return singleton;
-  const url = process.env.DATABASE_URL;
-  if (!url) { singleton = new MemoryStaffUsersRepository(); return singleton; }
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { Pool } = require('pg') as typeof import('pg');
-  singleton = new PostgresStaffUsersRepository(new Pool({ connectionString: url }) as unknown as Q);
+  const pool = getDbPool();
+  if (!pool) { singleton = new MemoryStaffUsersRepository(); return singleton; }
+  singleton = new PostgresStaffUsersRepository(pool as unknown as Q);
   return singleton;
 }

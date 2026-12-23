@@ -1,4 +1,4 @@
-import { staffFromRequest } from '@/server/auth';
+import { clearSessionCookieHeader, isSecureRequest, revokeAllSessions, staffFromRequest } from '@/server/auth';
 import { ApiError } from '@/server/booking-service';
 import { assertSameOrigin, errorResponse, readJsonBody, requireStaff } from '@/server/http';
 import { getOpsRepository } from '@/server/ops-repository';
@@ -21,6 +21,7 @@ export async function POST(request: Request) {
       actor: staff!.username, actorRole: staff!.role, action: 'auth.password-change',
       entity: 'staff', entityId: staff!.username, detail: {},
     }).catch(() => {});
-    return Response.json({ ok: true });
+    revokeAllSessions(staff!.username); // every other session must sign in again
+    return Response.json({ ok: true }, { headers: { 'Set-Cookie': clearSessionCookieHeader(isSecureRequest(request)) } });
   } catch (e) { return errorResponse(e); }
 }
