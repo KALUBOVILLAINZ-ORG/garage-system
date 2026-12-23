@@ -207,9 +207,15 @@ garage, real prices, or a production system.
 
 ## Privacy and security (Sri Lanka PDPA)
 
-Privacy notice at `/privacy`; booking consent is explicit and separate
-from optional marketing opt-in; verified customers can exercise data
-rights in the Customer Portal and staff review them at
-`/staff/privacy`. See `docs/PRIVACY.md` and `docs/SECURITY.md`.
+Two separate privacy agreements in accessible modal dialogues:
+the Customer Privacy Agreement (booking consent, Customer Portal,
+`/privacy`) and the Staff Privacy Agreement (Staff Portal login,
+mandatory acknowledgement gate, settings; acknowledgement version/time
+recorded, re-acknowledgement on version change). Booking consent is
+explicit and separate from optional marketing opt-in; verified
+customers can exercise data rights in the Customer Portal and staff
+review them at `/staff/privacy`. Segmented EN | සිංහල language toggle
+with expanded Sinhala translations (native-speaker review pending).
+See `docs/PRIVACY.md` and `docs/SECURITY.md`.
 Legal review by a qualified Sri Lankan lawyer is required before a
 real deployment — this is not legal advice.

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { garage } from '@/config/garage';
 import {
   createBooking,
@@ -16,10 +16,15 @@ import {
 import { formatDate, formatDuration, formatPrice, todayIso } from '@/lib/format';
 import { createBookingViaApiClient, useBookings } from '@/lib/use-bookings';
 import styles from '../app.module.css';
+import { PrivacyAgreementButton } from '@/components/privacy-agreement-dialog';
+import { useLocale } from '@/components/locale-provider';
+import { SERVICE_MESSAGE_KEYS, type MessageKey } from '@/lib/i18n';
 
 const bookableServices = garage.services.filter((s) => s.bookableOnline);
 
 export function BookingForm() {
+  const { t } = useLocale();
+  const sName=(id:string,fb:string)=>{const k=SERVICE_MESSAGE_KEYS[id];return k?t(k.name):fb;};
   const searchParams = useSearchParams();
   const requestedService = searchParams.get('service') ?? '';
   const { bookings, update } = useBookings();
@@ -32,13 +37,22 @@ export function BookingForm() {
     phone: '',
     vehiclePlate: '',
     vehicleModel: '',
-    date: todayIso(),
+    date: '',
     timeSlot: garage.booking.timeSlots[0],
     notes: '',
     privacyConsent: false,
     marketingOptIn: false,
   }));
   const [errors, setErrors] = useState<BookingErrors>({});
+  const [minDate, setMinDate] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    // Date depends on the visitor's timezone/clock: set after mount so
+    // server and first client render are identical.
+    const today = todayIso();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMinDate(today);
+    setInput((prev) => (prev.date ? prev : { ...prev, date: today }));
+  }, []);
   const [confirmed, setConfirmed] = useState<Booking | null>(null);
 
   const service = useMemo(() => serviceById(input.serviceId), [input.serviceId]);
@@ -99,10 +113,10 @@ export function BookingForm() {
         </div>
         <div className={styles.actions}>
           <Link href={`/portal?reference=${encodeURIComponent(confirmed.reference)}`} className={styles.primary}>
-            Track it in the Customer Portal
+            {t('trackInPortal')}
           </Link>
           <Link href="/staff" className={styles.secondary}>
-            Open the Staff Portal
+            {t('staff')}
           </Link>
           <button
             type="button"
@@ -116,10 +130,15 @@ export function BookingForm() {
     );
   }
 
+  const ERROR_KEYS: Partial<Record<keyof BookingInput, MessageKey>> = {
+    serviceId: 'errService', customerName: 'errName', phone: 'errPhone',
+    vehiclePlate: 'errPlate', date: 'errDate', timeSlot: 'errSlot',
+    privacyConsent: 'errPrivacy',
+  };
   const fieldError = (field: keyof BookingInput) =>
     errors[field] ? (
       <p className={styles.error} id={`${field}-error`}>
-        {errors[field]}
+        {ERROR_KEYS[field] ? t(ERROR_KEYS[field]!) : errors[field]}
       </p>
     ) : null;
 
@@ -140,7 +159,7 @@ export function BookingForm() {
       <form className={styles.form} onSubmit={onSubmit} noValidate>
         <div className={`${styles.field} ${styles.fullWidth}`}>
           <label className={styles.label} htmlFor="serviceId">
-            Service
+            {t('service')}
           </label>
           <select
             id="serviceId"
@@ -152,7 +171,7 @@ export function BookingForm() {
           >
             {bookableServices.map((option) => (
               <option key={option.id} value={option.id}>
-                {option.name} — {formatPrice(option.priceLkr)} ·{' '}
+                {sName(option.id, option.name)} — {formatPrice(option.priceLkr)} ·{' '}
                 {formatDuration(option.durationMinutes)}
               </option>
             ))}
@@ -162,7 +181,7 @@ export function BookingForm() {
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="customerName">
-            Your name
+            {t('yourName')}
           </label>
           <input
             id="customerName"
@@ -178,7 +197,7 @@ export function BookingForm() {
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="phone">
-            Phone
+            {t('phone')}
           </label>
           <input
             id="phone"
@@ -196,7 +215,7 @@ export function BookingForm() {
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="vehiclePlate">
-            Vehicle number plate
+            {t('vehiclePlate')}
           </label>
           <input
             id="vehiclePlate"
@@ -212,7 +231,7 @@ export function BookingForm() {
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="vehicleModel">
-            Vehicle model <span className={styles.hint}>(optional)</span>
+            {t('vehicleModel')} <span className={styles.hint}>({t('optional')})</span>
           </label>
           <input
             id="vehicleModel"
@@ -225,13 +244,13 @@ export function BookingForm() {
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="date">
-            Date
+            {t('date')}
           </label>
           <input
             id="date"
             className={styles.input}
             type="date"
-            min={todayIso()}
+            min={minDate}
             value={input.date}
             onChange={set('date')}
             aria-invalid={Boolean(errors.date)}
@@ -243,7 +262,7 @@ export function BookingForm() {
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="timeSlot">
-            Time slot
+            {t('timeSlot')}
           </label>
           <select
             id="timeSlot"
@@ -259,7 +278,7 @@ export function BookingForm() {
               return (
                 <option key={slot} value={slot} disabled={full}>
                   {slot}
-                  {full ? ' — fully booked' : ''}
+                  {full ? ` — ${t('full')}` : ''}
                 </option>
               );
             })}
@@ -269,14 +288,14 @@ export function BookingForm() {
 
         <div className={`${styles.field} ${styles.fullWidth}`}>
           <label className={styles.label} htmlFor="notes">
-            Anything we should know?{' '}
-            <span className={styles.hint}>(optional)</span>
+            {t('notesLabel')}{' '}
+            <span className={styles.hint}>({t('optional')})</span>
           </label>
           <textarea
             id="notes"
             className={styles.textarea}
             maxLength={500}
-            placeholder="e.g. Brake noise when slowing down"
+            placeholder={t('notesPlaceholder')}
             value={input.notes}
             onChange={set('notes')}
             aria-invalid={Boolean(errors.notes)}
@@ -295,10 +314,16 @@ export function BookingForm() {
               aria-invalid={Boolean(errors.privacyConsent)}
               aria-describedby={describedBy('privacyConsent')}
             />{' '}
-            I agree to the processing of my name, phone and vehicle details
-            to handle this booking, as described in the{' '}
-            <Link href="/privacy">privacy notice</Link>. We do not sell
-            your data, and no account is created.
+            {t('privacyConsentText')}{' '}
+            <PrivacyAgreementButton
+              audience="customer"
+              label={t('customerPrivacyAgreement')}
+              acceptLabel={t('iAccept')}
+              onAccept={() => {
+                setInput((prev) => ({ ...prev, privacyConsent: true }));
+                setErrors((prev) => ({ ...prev, privacyConsent: undefined }));
+              }}
+            />. {t('noSellNoAccount')}
           </label>
           {fieldError('privacyConsent')}
         </div>
@@ -311,9 +336,7 @@ export function BookingForm() {
               checked={input.marketingOptIn}
               onChange={set('marketingOptIn')}
             />{' '}
-            Optional: send me service reminders and offers. You can opt
-            out at any time in the Customer Portal; this is never required
-            to book.
+            {t('marketingOptIn')}
           </label>
         </div>
 
@@ -330,10 +353,10 @@ export function BookingForm() {
 
         <div className={`${styles.actions} ${styles.fullWidth}`}>
           <button type="submit" className={styles.primary} disabled={submitting}>
-            {submitting ? 'Requesting…' : 'Request booking'}
+            {submitting ? t('requesting') : t('requestBooking')}
           </button>
           <Link href="/services" className={styles.secondary}>
-            Compare services
+            {t('compareServices')}
           </Link>
         </div>
       </form>

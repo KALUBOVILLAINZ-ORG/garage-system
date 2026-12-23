@@ -3,8 +3,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from '../../app.module.css';
+import { PrivacyAgreementButton } from '@/components/privacy-agreement-dialog';
+import { useLocale } from '@/components/locale-provider';
 
 export function StaffLoginClient() {
+  const { t } = useLocale();
   const router = useRouter();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -59,14 +62,14 @@ export function StaffLoginClient() {
       ) : null}
       <form className={styles.form} onSubmit={onSubmit} noValidate>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor="staff-username">Username</label>
+          <label className={styles.label} htmlFor="staff-username">{t('username')}</label>
           <input
             id="staff-username" className={styles.input} autoComplete="username"
             value={username} onChange={(e) => setUsername(e.target.value)} required
           />
         </div>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor="staff-password">Password</label>
+          <label className={styles.label} htmlFor="staff-password">{t('password')}</label>
           <input
             id="staff-password" className={styles.input} type="password"
             autoComplete="current-password"
@@ -78,10 +81,15 @@ export function StaffLoginClient() {
         </div>
         <div className={`${styles.actions} ${styles.fullWidth}`}>
           <button type="submit" className={styles.primary} disabled={busy}>
-            {busy ? 'Signing in…' : 'Sign in'}
+            {busy ? t('signingIn') : t('signIn')}
           </button>
         </div>
       </form>
+      <p className={styles.hint}>
+        <PrivacyAgreementButton audience="staff" label={t('readStaffAgreement')} />
+        {' '}— acknowledgement of the current version is required after sign-in,
+        before entering the Staff Portal.
+      </p>
     </>
   );
 }

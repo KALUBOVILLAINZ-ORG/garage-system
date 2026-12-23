@@ -6,7 +6,8 @@
  * before a real deployment. See docs/PRIVACY.md.
  */
 
-export const PRIVACY_NOTICE_VERSION = '2026-12-23-v1';
+export const PRIVACY_NOTICE_VERSION = '2026-12-24-customer-v2';
+export const STAFF_PRIVACY_VERSION = '2026-12-24-staff-v1';
 
 export type ConsentRecord = {
   /** Explicit consent to processing needed to handle the booking. */

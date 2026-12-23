@@ -3,9 +3,10 @@ import Link from 'next/link';
 import { garage } from '@/config/garage';
 import { PRIVACY_NOTICE_VERSION, RETENTION_PROPOSAL } from '@/lib/privacy';
 import styles from '../app.module.css';
+import { PrivacyActions } from './privacy-actions';
 
 export const metadata: Metadata = {
-  title: `Privacy notice · ${garage.name}`,
+  title: `Customer Privacy Agreement · ${garage.name}`,
   description: 'How personal data is collected, used, retained and protected, and your rights under Sri Lankan law.',
 };
 
@@ -25,13 +26,16 @@ export default function PrivacyPage() {
   return (
     <main id="main-content" className={styles.page}>
       <p className={styles.eyebrow}>{garage.name} · Privacy</p>
-      <h1 className={styles.title}>Privacy notice</h1>
+      <h1 className={styles.title}>Customer Privacy Agreement</h1>
       <p className={styles.lede}>
-        Version {PRIVACY_NOTICE_VERSION}. This notice explains what
-        personal data we collect, why, how long we keep it, who can see
-        it, and the rights you have under Sri Lanka&apos;s Personal Data
-        Protection Act No. 9 of 2022.
+        Version {PRIVACY_NOTICE_VERSION}. This customer agreement explains
+        what personal data we collect, why, how long we keep it, who can
+        see it, and the rights you have under Sri Lanka&apos;s Personal
+        Data Protection Act No. 9 of 2022. A separate Staff Privacy
+        Agreement applies to staff and is shown only inside Staff Portal
+        flows.
       </p>
+      <PrivacyActions />
 
       <section className={styles.panel}>
         <h2 className={styles.sectionTitle}>Who is responsible (data controller)</h2>

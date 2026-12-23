@@ -20,6 +20,9 @@ import {
   type PassportConsent,
 } from '@/lib/passport';
 import styles from '../app.module.css';
+import { PrivacyAgreementButton } from '@/components/privacy-agreement-dialog';
+import { useLocale } from '@/components/locale-provider';
+import { STATUS_MESSAGE_KEYS } from '@/lib/i18n';
 
 /**
  * Customer portal privacy model: no account, and no browsing. Nothing
@@ -30,6 +33,7 @@ import styles from '../app.module.css';
  * Seed/demo bookings and other customers are never listed here.
  */
 export function PortalClient() {
+  const { t } = useLocale();
   const searchParams = useSearchParams();
   const [reference, setReference] = useState(
     () => searchParams.get('reference')?.slice(0, 40) ?? '');
@@ -148,7 +152,7 @@ export function PortalClient() {
     const totals = jobTotals(card, tax);
     return (
       <div className={styles.summary}>
-        <strong>Estimate — {card.approval}</strong>
+        <strong>{t('estimate')} — {card.approval}</strong>
         <ul className={styles.invoiceNotes}>
           {card.lines.map((line) => (
             <li key={line.id}>
@@ -156,7 +160,7 @@ export function PortalClient() {
               {formatPrice(Math.round(line.quantity * line.unitPriceLkr))}
             </li>
           ))}
-          <li>Total: <strong>{formatPrice(totals.totalLkr)}</strong>
+          <li>{t('total')}: <strong>{formatPrice(totals.totalLkr)}</strong>
             {totals.paidLkr > 0
               ? ` · Paid ${formatPrice(totals.paidLkr)} · Balance ${formatPrice(totals.balanceLkr)}`
               : ''}
@@ -165,9 +169,9 @@ export function PortalClient() {
         {card.approval === 'sent' ? (
           <div className={styles.actions}>
             <button type="button" className={styles.primary}
-              onClick={() => decide('approved')}>Approve estimate</button>
+              onClick={() => decide('approved')}>{t('approveEstimate')}</button>
             <button type="button" className={styles.danger}
-              onClick={() => decide('declined')}>Decline</button>
+              onClick={() => decide('declined')}>{t('declineEstimate')}</button>
           </div>
         ) : null}
         <p className={styles.hint}>
@@ -179,17 +183,13 @@ export function PortalClient() {
 
   return (
     <>
-      <section className={styles.panel} aria-label="Track your booking">
-        <h2 className={styles.sectionTitle}>Track your booking</h2>
-        <p className={styles.hint}>
-          Enter the reference from your booking confirmation and the phone
-          number you booked with. Only your booking is shown — other
-          customers&apos; bookings are never listed here.
-        </p>
+      <section className={styles.panel} aria-label={t('trackBooking')}>
+        <h2 className={styles.sectionTitle}>{t('trackBooking')}</h2>
+        <p className={styles.hint}>{t('portalLede')}</p>
         <form className={styles.form} onSubmit={onTrack}>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="track-reference">
-              Booking reference
+              {t('bookingReference')}
             </label>
             <input id="track-reference" className={styles.input}
               placeholder="BK-20261223-001" autoComplete="off"
@@ -198,7 +198,7 @@ export function PortalClient() {
           </div>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="track-phone">
-              Phone used for booking
+              {t('phone')}
             </label>
             <input id="track-phone" className={styles.input} type="tel"
               placeholder="077 123 4567" autoComplete="tel"
@@ -211,9 +211,9 @@ export function PortalClient() {
           </div>
           <div className={`${styles.actions} ${styles.fullWidth}`}>
             <button type="submit" className={styles.primary} disabled={busy}>
-              {busy ? 'Checking…' : 'Track booking'}
+              {busy ? t('tracking') : t('track')}
             </button>
-            <Link href="/book" className={styles.secondary}>Book a service</Link>
+            <Link href="/book" className={styles.secondary}>{t('bookService')}</Link>
           </div>
           {note ? (
             <p className={`${styles.hint} ${styles.fullWidth}`} role="status">{note}</p>
@@ -239,36 +239,32 @@ export function PortalClient() {
                 <div className={styles.actions}>
                   <button type="button" className={styles.danger}
                     disabled={busy} onClick={onCancel}>
-                    Cancel booking
+                    {t('cancelBooking')}
                   </button>
                 </div>
               ) : null}
             </BookingCard>
           </div>
 
-          <h2 className={styles.sectionTitle}>History for {tracked.vehiclePlate}</h2>
+          <h2 className={styles.sectionTitle}>{t('historyFor')} {tracked.vehiclePlate}</h2>
           {history.length === 0 ? (
-            <p className={styles.hint}>
-              No earlier visits found for this vehicle and phone number.
-            </p>
+            <p className={styles.hint}>{t('noHistory')}</p>
           ) : (
             <div className={styles.grid}>
               {history.map((b) => (
                 <article key={b.id} className={styles.card}>
                   <h3 className={styles.cardTitle}>{historyLabel(b)}</h3>
-                  <p className={styles.cardMeta}>{b.reference} · {b.status}</p>
+                  <p className={styles.cardMeta}>{b.reference} · {STATUS_MESSAGE_KEYS[b.status] ? t(STATUS_MESSAGE_KEYS[b.status]) : b.status}</p>
                 </article>
               ))}
             </div>
           )}
 
-          <h2 className={styles.sectionTitle}>Your privacy rights</h2>
+          <h2 className={styles.sectionTitle}>{t('privacyRights')}</h2>
           <p className={styles.hint}>
-            Under Sri Lanka&apos;s Personal Data Protection Act you can
-            request access to your data, correction, erasure, restriction,
-            objection, or stop marketing. Requests are reviewed by staff;
-            records the law requires us to keep may be retained, with the
-            reason explained. See the <Link href="/privacy">privacy notice</Link>.
+            {t('rightsIntro')}{' '}
+            <PrivacyAgreementButton audience="customer" label={t('readCustomerAgreement')} />
+            {' · '}<Link href="/privacy">{t('privacyNotice')}</Link>
           </p>
           <form className={styles.form} aria-label="Privacy rights request"
             onSubmit={async (e) => {
@@ -316,7 +312,7 @@ export function PortalClient() {
                 placeholder="e.g. Correct my phone number" />
             </div>
             <div className={`${styles.actions} ${styles.fullWidth}`}>
-              <button type="submit" className={styles.primary}>Send request</button>
+              <button type="submit" className={styles.primary}>{t('sendRequest')}</button>
             </div>
             {rightsMsg ? (
               <p className={`${styles.hint} ${styles.fullWidth}`} role="status">{rightsMsg}</p>

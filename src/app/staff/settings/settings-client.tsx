@@ -7,8 +7,11 @@ import {
   type GarageSettings,
 } from '@/lib/settings';
 import styles from '../../app.module.css';
+import { PrivacyAgreementButton } from '@/components/privacy-agreement-dialog';
+import { useLocale } from '@/components/locale-provider';
 
 export function SettingsClient() {
+  const { t } = useLocale();
   const [settings, setSettings] = useState<GarageSettings | null>(null);
   const [message, setMessage] = useState('');
   const [importText, setImportText] = useState('');
@@ -47,6 +50,12 @@ export function SettingsClient() {
 
   return (
     <>
+      <section className={styles.panel}>
+        <h2 className={styles.sectionTitle}>{t('staff')}</h2>
+        <p className={styles.hint}>
+          <PrivacyAgreementButton audience="staff" label={t('readStaffAgreement')} />
+        </p>
+      </section>
       {message ? <p className={styles.demoNote} role="status">{message}</p> : null}
       <form className={styles.form} onSubmit={onSave}>
         <div className={styles.field}>

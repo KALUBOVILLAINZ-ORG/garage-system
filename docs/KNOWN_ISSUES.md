@@ -22,6 +22,26 @@ sync in both directions.
 
 ## Open — unverified (not yet proven)
 
+- [x] **Hydration mismatch fixed.** Root cause: locale/storage/date
+  state could differ between server HTML and first client render
+  (nav label reported as server "Customer Portal" vs client "Portal").
+  First render is now always the default locale/date-empty state on
+  server and client; stored locale, package/settings and today's date
+  apply after mount (LocaleProvider, setup, calendar, booking form).
+- [x] **Separate privacy agreement dialogs.** Customer Privacy
+  Agreement (booking consent, Customer Portal, /privacy) and Staff
+  Privacy Agreement (Staff Portal login, mandatory acknowledgement
+  gate, settings) are separate versioned texts in an accessible modal
+  (native dialog, focus trap, Esc/backdrop where allowed, scrollable).
+  Staff acknowledgement version/time recorded per username
+  (/api/privacy-ack, migration 008); version change forces re-ack.
+- [ ] **Sinhala native-speaker review required.** Segmented
+  EN | සිංහල toggle plus substantially expanded translations (nav,
+  landing, services, booking labels/errors/consent, Customer Portal,
+  Staff Portal gate/login, privacy dialog headings/buttons, statuses).
+  Copy is simple/direct draft Sinhala; a native speaker must review
+  before launch, especially legal/privacy wording.
+
 - [x] **Naming/gate:** Customer Portal / Staff Portal naming applied
   in nav, headings, metadata and login; Customer Portal button removed
   from the Staff Portal gate.

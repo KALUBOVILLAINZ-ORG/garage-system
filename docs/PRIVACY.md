@@ -59,3 +59,21 @@ Lanka, needs a PDPA transfer assessment and processor terms first.
 Electronic Transactions Act (electronic records/signatures context)
 and Computer Crimes Act (unauthorised access offences) inform the
 security controls in docs/SECURITY.md; they do not change the design.
+
+## Two separate agreements (dialogues)
+- **Customer Privacy Agreement** (`2026-12-24-customer-v2`): shown in an
+  accessible modal from the booking consent link (accept ticks consent),
+  the Customer Portal rights section, and `/privacy`. Consent proof on
+  the booking stores this version + timestamp; marketing opt-in stays
+  separate and optional. Sinhala section headings included (native
+  review pending).
+- **Staff Privacy Agreement** (`2026-12-24-staff-v1`): shown only in
+  Staff Portal flows — login page, mandatory acknowledgement gate after
+  sign-in, and staff settings. Acknowledgement (username, version, time)
+  is recorded via `/api/privacy-ack` (migration 008); a version change
+  requires re-acknowledgement before entering the Staff Portal.
+- Customers are never shown the staff agreement in-app and staff entry
+  points never show the customer agreement. `/privacy` is the customer
+  agreement page. Both texts are engineering drafts, not legal advice;
+  Sri Lankan legal review and real controller/DPO details are required
+  before launch.
