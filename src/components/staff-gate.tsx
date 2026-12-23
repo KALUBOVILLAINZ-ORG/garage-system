@@ -62,7 +62,7 @@ export function StaffGate({ children }: { children: ReactNode }) {
         <Link href="/staff/customers">Customers</Link> ·{' '}
         <Link href="/staff/reports">Reports</Link> ·{' '}
         <Link href="/staff/outbox">Outbox</Link> ·{' '}
-        <Link href="/staff/setup">Setup</Link> · <Link href="/staff/audit">Audit</Link> · <a href="/api/export">Export data</a> ·{' '}
+        <Link href="/staff/setup">Setup</Link> · <Link href="/staff/audit">Audit</Link> · <Link href="/staff/users">Users</Link> · <a href="/api/export">Export data</a> ·{' '}
         <button
           type="button"
           className={styles.chip}

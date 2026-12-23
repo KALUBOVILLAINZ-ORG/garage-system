@@ -14,7 +14,7 @@ export const SESSION_COOKIE = 'garage_staff_session';
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
 
 import { isStaffRole, type StaffRole } from '../lib/roles.ts';
-export type StaffIdentity = { username: string; demo: boolean; role: StaffRole };
+export type StaffIdentity = { username: string; demo: boolean; role: StaffRole; userId?: string; displayName?: string };
 
 export function hashPassword(password: string, saltHex = randomBytes(16).toString('hex')): string {
   const hash = scryptSync(password, Buffer.from(saltHex, 'hex'), 64).toString('hex');
@@ -75,6 +75,8 @@ export function createSessionToken(
     sub: identity.username,
     demo: identity.demo,
     role: identity.role,
+    userId: identity.userId,
+    displayName: identity.displayName,
     exp: nowSeconds + SESSION_TTL_SECONDS,
   })).toString('base64url');
   const signature = createHmac('sha256', sessionSecret(env)).update(payload).digest('base64url');
@@ -100,12 +102,12 @@ export function verifySessionToken(
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {
     const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
-      sub?: unknown; demo?: unknown; exp?: unknown; role?: unknown;
+      sub?: unknown; demo?: unknown; exp?: unknown; role?: unknown; userId?: unknown; displayName?: unknown;
     };
     if (typeof data.sub !== 'string' || typeof data.exp !== 'number' || data.exp <= nowSeconds) {
       return null;
     }
-    return { username: data.sub, demo: data.demo === true, role: isStaffRole(data.role) ? data.role : 'owner' };
+    return { username: data.sub, demo: data.demo === true, role: isStaffRole(data.role) ? data.role : 'owner', userId: typeof data.userId === 'string' ? data.userId : undefined, displayName: typeof data.displayName === 'string' ? data.displayName : undefined };
   } catch {
     return null;
   }
