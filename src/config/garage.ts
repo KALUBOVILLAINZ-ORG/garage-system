@@ -15,6 +15,14 @@ export type GarageConfig = {
   currency: string;
   brandColor: string;
   openingHours: string;
+  /** True while this preset is fictional demo content, not a real garage. */
+  isDemo: boolean;
+  booking: {
+    timeSlots: string[];
+    capacityPerSlot: number;
+    /** JS weekday numbers (0 = Sunday) the garage is closed. */
+    closedWeekdays: number[];
+  };
   services: GarageService[];
 };
 
@@ -26,6 +34,12 @@ export const garage = {
   currency: 'LKR',
   brandColor: '#e10600',
   openingHours: 'Mon–Sat, 8:00 AM – 6:00 PM',
+  isDemo: true,
+  booking: {
+    timeSlots: ['8:00 AM', '10:00 AM', '1:00 PM', '3:00 PM'],
+    capacityPerSlot: 2,
+    closedWeekdays: [0],
+  },
   services: [
     {
       id: 'full-service',
@@ -38,7 +52,7 @@ export const garage = {
     {
       id: 'vehicle-repair',
       name: 'Vehicle Repair',
-      description: 'Diagnostics and mechanical repairs by certified technicians.',
+      description: 'Diagnostics and mechanical repairs, quoted before work begins.',
       priceLkr: 12000,
       durationMinutes: 240,
       bookableOnline: true,
@@ -62,7 +76,7 @@ export const garage = {
     {
       id: 'tow-services',
       name: 'Tow Services',
-      description: '24/7 breakdown towing within the city.',
+      description: 'Breakdown towing within the city — call to confirm availability.',
       priceLkr: 9500,
       durationMinutes: 60,
       bookableOnline: true,

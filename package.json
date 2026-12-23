@@ -6,13 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test src/lib/bookings.test.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.24",
     "@astryxdesign/theme-neutral": "0.7.24",
     "@stylexjs/stylex": "0.19.2",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -21,8 +23,8 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.1",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
     "typescript": "^5"
   }
 }
