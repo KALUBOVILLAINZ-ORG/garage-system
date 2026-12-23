@@ -68,3 +68,7 @@ button:focus-visible {
     scroll-behavior: auto;
   }
 }
+
+@media print {
+  header, nav, .skip-link { display: none !important; }
+}

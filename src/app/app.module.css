@@ -425,3 +425,35 @@
     transform: none;
   }
 }
+
+/* Job detail / printable estimate */
+.invoice {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: var(--surface);
+  line-height: 1.6;
+}
+.invoiceHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.invoiceTable { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.invoiceTable th, .invoiceTable td {
+  padding: 0.7rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.invoiceTable th:last-child, .invoiceTable td:last-child { text-align: right; }
+.invoiceNotes { color: var(--muted); padding-left: 1.2rem; }
+.searchRow { margin-top: 2rem; max-width: 32rem; }
+
+@media print {
+  body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+  .invoice { border: none; background: #fff; color: #000; margin: 0; }
+  .invoiceNotes { color: #333; }
+}

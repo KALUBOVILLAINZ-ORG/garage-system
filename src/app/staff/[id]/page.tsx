@@ -1,0 +1,20 @@
+import type { Metadata } from 'next';
+import { JobDetailClient } from './job-detail-client';
+import styles from '../../app.module.css';
+
+export const metadata: Metadata = { title: 'Job detail — Staff' };
+
+export default async function JobDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  return (
+    <main id="main-content" className={styles.page}>
+      <p className={styles.eyebrow}>Staff · Job card</p>
+      <h1 className={styles.title}>Job detail</h1>
+      <JobDetailClient id={decodeURIComponent(id)} />
+    </main>
+  );
+}

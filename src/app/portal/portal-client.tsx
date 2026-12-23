@@ -68,6 +68,11 @@ export function PortalClient() {
         <div className={styles.grid}>
           {visible.map((booking) => (
             <BookingCard key={booking.id} booking={booking} showTimeline>
+              <div className={styles.actions}>
+                <Link href={`/staff/${encodeURIComponent(booking.id)}`} className={styles.secondary}>
+                  View estimate
+                </Link>
+              </div>
               {canCancel(booking.status) ? (
                 <div className={styles.actions}>
                   <button

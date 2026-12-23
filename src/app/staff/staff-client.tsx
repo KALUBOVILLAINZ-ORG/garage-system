@@ -28,6 +28,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 export function StaffClient() {
   const { bookings, update, reset } = useBookings();
   const [filter, setFilter] = useState<Filter>('active');
+  const [query, setQuery] = useState('');
 
   const stats = useMemo(() => {
     const list = bookings ?? [];
@@ -50,19 +51,25 @@ export function StaffClient() {
         `${b.date}${b.timeSlot}${b.createdAt}`,
       ),
     );
+    const needle = query.trim().toLowerCase();
+    const searched = needle
+      ? sorted.filter((b) =>
+          [b.reference, b.customerName, b.phone, b.vehiclePlate]
+            .join(' ').toLowerCase().includes(needle))
+      : sorted;
     switch (filter) {
       case 'all':
-        return sorted;
+        return searched;
       case 'today':
-        return sorted.filter((b) => b.date === todayIso());
+        return searched.filter((b) => b.date === todayIso());
       case 'active':
-        return sorted.filter(
+        return searched.filter(
           (b) => b.status !== 'completed' && b.status !== 'cancelled',
         );
       default:
-        return sorted.filter((b) => b.status === filter);
+        return searched.filter((b) => b.status === filter);
     }
-  }, [bookings, filter]);
+  }, [bookings, filter, query]);
 
   if (bookings === null) {
     return <p className={styles.lede}>Loading the workshop queue…</p>;
@@ -92,6 +99,13 @@ export function StaffClient() {
         </div>
       </div>
 
+      <div className={`${styles.field} ${styles.searchRow}`}>
+        <label className={styles.label} htmlFor="staff-search">Search queue</label>
+        <input id="staff-search" className={styles.input} type="search"
+          placeholder="Reference, name, phone or plate" value={query}
+          onChange={(event) => setQuery(event.target.value)} />
+      </div>
+
       <div className={styles.chips} role="group" aria-label="Filter bookings">
         {FILTERS.map((option) => (
           <button
@@ -109,7 +123,7 @@ export function StaffClient() {
       {visible.length === 0 ? (
         <div className={styles.empty}>
           <h2>Nothing in this queue</h2>
-          <p>New customer bookings will appear here as soon as they are requested.</p>
+          <p>{query ? 'Nothing matches that search in this filter.' : 'New customer bookings will appear here as soon as they are requested.'}</p>
           <div className={styles.actions} style={{ justifyContent: 'center' }}>
             <Link href="/book" className={styles.primary}>
               Create a test booking
@@ -141,6 +155,9 @@ export function StaffClient() {
                       Cancel
                     </button>
                   ) : null}
+                  <Link href={`/staff/${encodeURIComponent(booking.id)}`} className={styles.secondary}>
+                    Job detail
+                  </Link>
                   <a
                     className={styles.secondary}
                     href={`tel:${booking.phone.replace(/\s/g, '')}`}

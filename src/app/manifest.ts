@@ -8,6 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: garage.tagline,
     start_url: '/',
     display: 'standalone',
+    scope: '/',
+    categories: ['business', 'productivity'],
     background_color: '#0a0a0a',
     theme_color: garage.brandColor,
     icons: [
@@ -20,6 +22,7 @@ export default function manifest(): MetadataRoute.Manifest {
         src: '/icon-512.png',
         sizes: '512x512',
         type: 'image/png',
+        purpose: 'any',
       },
     ],
   };

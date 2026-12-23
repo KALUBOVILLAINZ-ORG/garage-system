@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from './providers';
 import { AppNav } from '@/components/app-nav';
+import { ServiceWorker } from '@/components/service-worker';
 import { garage } from '@/config/garage';
 
 // Free Google Fonts, downloaded at build time and self-hosted by Next.js:
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <Providers>
+          <ServiceWorker />
           <AppNav />
           {children}
         </Providers>
