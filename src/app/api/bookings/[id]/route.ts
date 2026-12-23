@@ -3,6 +3,8 @@ import { ApiError, transitionBooking } from '@/server/booking-service';
 import { getBookingsRepository } from '@/server/bookings-repository';
 import { errorResponse, readJsonBody, requireStaff } from '@/server/http';
 import { clientKey, rateLimit } from '@/server/rate-limit';
+import { notificationFor } from '@/lib/notifications';
+import { getOpsRepository } from '@/server/ops-repository';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,6 +58,7 @@ export async function PATCH(
       }
     }
     const booking = await transitionBooking(repo, decodeURIComponent(id), action);
+    await getOpsRepository().enqueue(notificationFor(booking, booking.status === 'ready' ? 'ready-for-collection' : 'status-change')).catch(() => {});
     return Response.json({ dataMode: repo.mode, booking });
   } catch (error) {
     return errorResponse(error);

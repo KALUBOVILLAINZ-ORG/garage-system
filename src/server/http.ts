@@ -2,13 +2,13 @@ import { ApiError } from './booking-service.ts';
 
 export const MAX_BODY_BYTES = 16_384;
 
-export async function readJsonBody(request: Request): Promise<unknown> {
+export async function readJsonBody(request: Request, maxBytes = MAX_BODY_BYTES): Promise<unknown> {
   const length = Number(request.headers.get('content-length') ?? 0);
-  if (length > MAX_BODY_BYTES) {
+  if (length > maxBytes) {
     throw new ApiError(413, 'Request body is too large.');
   }
   const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) {
+  if (text.length > maxBytes) {
     throw new ApiError(413, 'Request body is too large.');
   }
   try {

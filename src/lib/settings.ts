@@ -74,4 +74,5 @@ export function saveSettings(settings: GarageSettings): void {
     window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   } catch { /* private mode */ }
   window.dispatchEvent(new Event(SETTINGS_EVENT));
+  void import('./ops-sync.ts').then(m=>m.syncOps({settings})).catch(()=>{});
 }

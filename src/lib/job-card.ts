@@ -185,6 +185,7 @@ export function saveJobCard(card: JobCard): void {
     window.localStorage.setItem(JOB_CARDS_KEY, JSON.stringify(all));
   } catch { /* private mode */ }
   window.dispatchEvent(new Event(JOB_CARDS_EVENT));
+  void import('./ops-sync.ts').then(m=>m.syncOps({jobCards:loadJobCards()})).catch(()=>{});
 }
 
 export function jobCardFor(booking: Booking): JobCard {

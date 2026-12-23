@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';import test from 'node:test';
+import { seedBookings } from './bookings.ts';
+import { deriveCustomers, searchCustomers, vehicleHistory } from './customers.ts';
+import { buildReport } from './reports.ts';
+import { emptyJobCard, recordPayment } from './job-card.ts';
+import { enqueue, notificationFor, providerConfigured } from './notifications.ts';
+import { hasModule } from './modules.ts';
+const bookings=seedBookings('2026-12-23','2026-12-24');
+test('customers derived with vehicles and search',()=>{const c=deriveCustomers(bookings);assert.ok(c.length>0);assert.ok(c[0].vehicles.length>0);assert.equal(searchCustomers(c,c[0].vehicles[0].plate).length>=1,true);assert.equal(searchCustomers(c,'zzz-no-match').length,0);});
+test('vehicle history filters plate case-insensitively',()=>{const plate=bookings[0].vehiclePlate;assert.ok(vehicleHistory(bookings,plate.toLowerCase()).every(b=>b.vehiclePlate===plate));});
+test('report aggregates sales pending status mix',()=>{const card=recordPayment(emptyJobCard(bookings[0]),{method:'cash',amountLkr:1000,note:''});const r=buildReport(bookings,{[bookings[0].id]:card},bookings[0].date);assert.ok(r.dailySalesLkr>0);assert.ok(r.pendingPaymentsLkr>0);assert.equal(r.last7Days.length,7);assert.ok(r.serviceMix.length>0);});
+test('outbox dedupes and never claims provider',()=>{const m=notificationFor(bookings[0],'booking-confirmation');assert.equal(enqueue(enqueue([],m),m).length,1);assert.equal(m.status,'queued');assert.equal(providerConfigured({}),false);});
+test('package entitlements gate modules',()=>{assert.equal(hasModule('web','inventory'),false);assert.equal(hasModule('pos','pos'),true);assert.equal(hasModule('pro','reports'),true);});

@@ -116,4 +116,5 @@ export function saveInventory(state: InventoryState): void {
     window.localStorage.setItem(INVENTORY_KEY, JSON.stringify(state));
   } catch { /* private mode */ }
   window.dispatchEvent(new Event(INVENTORY_EVENT));
+  void import('./ops-sync.ts').then(m=>m.syncOps({inventory:state})).catch(()=>{});
 }

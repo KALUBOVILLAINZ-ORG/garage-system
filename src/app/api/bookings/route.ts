@@ -4,6 +4,8 @@ import { ApiError, createBookingViaApi } from '@/server/booking-service';
 import { getBookingsRepository } from '@/server/bookings-repository';
 import { errorResponse, readJsonBody, requireStaff } from '@/server/http';
 import { clientKey, rateLimit } from '@/server/rate-limit';
+import { notificationFor } from '@/lib/notifications';
+import { getOpsRepository } from '@/server/ops-repository';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,6 +50,7 @@ export async function POST(request: Request) {
         : undefined);
     const repo = getBookingsRepository();
     const { booking, created } = await createBookingViaApi(repo, body, idempotencyKey);
+    if (created) await getOpsRepository().enqueue(notificationFor(booking, 'booking-confirmation')).catch(() => {});
     return Response.json(
       { dataMode: repo.mode, booking },
       { status: created ? 201 : 200 },
