@@ -105,8 +105,8 @@ test('only early bookings can cancel', () => {
 test('references are dated and sequenced', () => {
   const first = createBooking(validInput, []);
   const second = createBooking(validInput, [first]);
-  assert.equal(first.reference, 'BK-20261224-001');
-  assert.equal(second.reference, 'BK-20261224-002');
+  assert.match(first.reference, /^BK-20261224-001-[A-Z0-9]{4}$/);
+  assert.match(second.reference, /^BK-20261224-002-[A-Z0-9]{4}$/);
   assert.equal(first.vehiclePlate, 'CAB-4821');
 });
 

@@ -35,8 +35,11 @@ test('PO + GRN receiving adds stock via ledger and blocks over-receipt', () => {
 test('approval token binds total and expires; tampering denied', () => {
   const env = { NODE_ENV: 'test' } as NodeJS.ProcessEnv;
   const token = createApprovalToken('booking-1', 18500, env, 1000);
-  assert.deepEqual(verifyApprovalToken(token, env, 1001),
-    { bookingId: 'booking-1', totalLkr: 18500, exp: 1000 + 7 * 24 * 3600 });
+  const payload = verifyApprovalToken(token, env, 1001);
+  assert.equal(payload?.bookingId, 'booking-1');
+  assert.equal(payload?.totalLkr, 18500);
+  assert.equal(payload?.exp, 1000 + 7 * 24 * 3600);
+  assert.ok(payload?.jti);
   assert.equal(verifyApprovalToken(`${token}x`, env, 1001), null);
   assert.equal(verifyApprovalToken(token, env, 1000 + 8 * 24 * 3600), null);
 });

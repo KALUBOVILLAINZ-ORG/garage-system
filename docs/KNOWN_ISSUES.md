@@ -89,6 +89,18 @@ sync in both directions.
 - [x] **Astryx doctor run** 2026-12-23: `npx astryx doctor --built .next`
   pass 16, warn 0, fail 0 (info: source purity not inspected from build dir).
 
+- [ ] **Deep security batch 2026-12-24:** threat model + findings table
+  in docs/SECURITY.md. Fixed: X-Forwarded-For spoofing, ops mass
+  assignment, prototype pollution, role fail-open, session revocation,
+  auth timing, reference enumeration, approval replay, capacity race
+  (per-process), bounded DB pool/timeouts/TLS config, least-privilege
+  garage_app role + append-only audit (migration 009), optional phone
+  field encryption, secure downloads, redacted logs, container
+  hardening, security.txt. Residual: penetration test, WAF/shared
+  stores, MFA, CSP nonce, encrypted offsite backups + restore drills,
+  key management, live Docker/PostgreSQL verification of 009 + role
+  script, Sri Lankan legal review.
+
 ## Open — demo limits (by design, not production)
 
 - [ ] Row-level PostgreSQL ops repository implemented (settings,

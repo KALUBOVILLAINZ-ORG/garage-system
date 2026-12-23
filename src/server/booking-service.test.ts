@@ -23,7 +23,7 @@ test('creates a booking through the API service', async () => {
   assert.equal(created, true);
   assert.equal(booking.status, 'requested');
   assert.equal(booking.vehiclePlate, 'CAB-1234');
-  assert.match(booking.reference, /^BK-20261228-001$/);
+  assert.match(booking.reference, /^BK-20261228-001-[A-Z0-9]{4}$/);
 });
 
 test('idempotency key returns the same booking instead of duplicating', async () => {
