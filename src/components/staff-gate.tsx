@@ -39,14 +39,13 @@ export function StaffGate({ children }: { children: ReactNode }) {
   if (state === 'out') {
     return (
       <div className={styles.empty}>
-        <h2>Staff sign-in required</h2>
+        <h2>Staff Portal sign-in required</h2>
         <p>
-          The workshop queue, job cards, inventory and settings are staff
+          The workshop queue, job cards, inventory and settings are Staff Portal
           surfaces. Sign in to continue.
         </p>
         <div className={styles.actions} style={{ justifyContent: 'center' }}>
-          <Link href="/staff/login" className={styles.primary}>Staff sign in</Link>
-          <Link href="/portal" className={styles.secondary}>Customer portal</Link>
+          <Link href="/staff/login" className={styles.primary}>Staff Portal sign in</Link>
         </div>
       </div>
     );
@@ -62,7 +61,7 @@ export function StaffGate({ children }: { children: ReactNode }) {
         <Link href="/staff/customers">Customers</Link> ·{' '}
         <Link href="/staff/reports">Reports</Link> ·{' '}
         <Link href="/staff/outbox">Outbox</Link> ·{' '}
-        <Link href="/staff/setup">Setup</Link> · <Link href="/staff/audit">Audit</Link> · <Link href="/staff/users">Users</Link> · <a href="/api/export">Export data</a> ·{' '}
+        <Link href="/staff/setup">Setup</Link> · <Link href="/staff/audit">Audit</Link> · <Link href="/staff/users">Users</Link> · <Link href="/staff/privacy">Privacy</Link> · <a href="/api/export">Export data</a> ·{' '}
         <button
           type="button"
           className={styles.chip}

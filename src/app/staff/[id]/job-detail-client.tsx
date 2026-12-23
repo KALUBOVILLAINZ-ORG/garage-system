@@ -111,7 +111,7 @@ export function JobDetailClient({ id }: { id: string }) {
   return (
     <>
       <div className={styles.actions}>
-        <Link href="/staff" className={styles.secondary}>← Staff queue</Link>
+        <Link href="/staff" className={styles.secondary}>← Staff Portal</Link>
         <Link href="/staff/inventory" className={styles.secondary}>Inventory</Link>
         <button type="button" className={styles.secondary} onClick={() => window.print()}>
           Print estimate / invoice

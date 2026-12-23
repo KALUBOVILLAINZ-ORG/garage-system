@@ -6,13 +6,13 @@ export const LOCALES: { id: Locale; label: string }[] = [
   { id: 'en', label: 'English' }, { id: 'si', label: 'සිංහල' },
 ];
 const en = {
-  bookService: 'Book a service', portal: 'Customer portal', staff: 'Staff',
+  bookService: 'Book a service', portal: 'Customer Portal', staff: 'Staff Portal',
   services: 'Services', home: 'Home', trackBooking: 'Track your booking',
   approveEstimate: 'Approve estimate', declineEstimate: 'Decline',
   estimate: 'Estimate', total: 'Total', payAtGarage: 'Pay at the garage',
   bookingReference: 'Booking reference', phone: 'Phone number',
   workshopQueue: 'Workshop queue', inventory: 'Inventory', reports: 'Reports',
-  staffUsers: 'Staff users', signIn: 'Staff sign in', signOut: 'Sign out',
+  staffUsers: 'Staff users', signIn: 'Staff Portal sign in', signOut: 'Sign out',
   demoNote: 'Demo data — not a real garage yet.',
   printEstimate: 'Print / save PDF', language: 'Language',
 } as const;

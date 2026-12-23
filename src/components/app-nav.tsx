@@ -10,8 +10,8 @@ const items = [
   { href: '/', label: 'Home' },
   { href: '/services', label: 'Services' },
   { href: '/book', label: 'Book' },
-  { href: '/portal', label: 'Portal' },
-  { href: '/staff', label: 'Staff' },
+  { href: '/portal', label: 'Customer Portal' },
+  { href: '/staff', label: 'Staff Portal' },
 ];
 
 export function AppNav() {
