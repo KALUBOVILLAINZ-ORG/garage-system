@@ -35,6 +35,8 @@ export function parseBookingInput(body: unknown): BookingInput {
       input[field] = '';
     } else if (typeof value !== 'string') {
       throw new ApiError(400, `Field "${field}" must be a string.`);
+    } else if (value.length > 500) {
+      throw new ApiError(400, `Field "${field}" is too long.`);
     } else {
       input[field] = value;
     }

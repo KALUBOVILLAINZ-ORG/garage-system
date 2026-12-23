@@ -17,6 +17,7 @@ export type GarageConfig = {
   openingHours: string;
   /** True while this preset is fictional demo content, not a real garage. */
   isDemo: boolean;
+  tax: { label: string; ratePercent: number };
   booking: {
     timeSlots: string[];
     capacityPerSlot: number;
@@ -35,6 +36,9 @@ export const garage = {
   brandColor: '#e10600',
   openingHours: 'Mon–Sat, 8:00 AM – 6:00 PM',
   isDemo: true,
+  // Demo default: no tax invented. A real garage sets its registered
+  // label/rate here (e.g. VAT) after accountant confirmation.
+  tax: { label: 'Tax', ratePercent: 0 },
   booking: {
     timeSlots: ['8:00 AM', '10:00 AM', '1:00 PM', '3:00 PM'],
     capacityPerSlot: 2,

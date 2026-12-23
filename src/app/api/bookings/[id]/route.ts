@@ -1,21 +1,14 @@
+import { phoneMatches, staffFromRequest } from '@/server/auth';
 import { ApiError, transitionBooking } from '@/server/booking-service';
 import { getBookingsRepository } from '@/server/bookings-repository';
+import { errorResponse, readJsonBody, requireStaff } from '@/server/http';
+import { clientKey, rateLimit } from '@/server/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
-function errorResponse(error: unknown) {
-  if (error instanceof ApiError) {
-    return Response.json(
-      { error: error.message, details: error.details ?? null },
-      { status: error.status },
-    );
-  }
-  console.error(error);
-  return Response.json({ error: 'Internal server error.' }, { status: 500 });
-}
-
+/** Staff can read any booking; customers must supply ?phone= matching it. */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
@@ -23,30 +16,45 @@ export async function GET(
     const repo = getBookingsRepository();
     const booking = await repo.get(decodeURIComponent(id));
     if (!booking) throw new ApiError(404, 'Booking not found.');
+    const staff = staffFromRequest(request);
+    const phone = new URL(request.url).searchParams.get('phone') ?? '';
+    if (!staff && !phoneMatches(booking.phone, phone)) {
+      throw new ApiError(404, 'Booking not found.');
+    }
     return Response.json({ dataMode: repo.mode, booking });
   } catch (error) {
     return errorResponse(error);
   }
 }
 
-/** Body: { "action": "advance" | "cancel" } — demo-only, unauthenticated. */
+/**
+ * Body: { "action": "advance" | "cancel", "phone"?: string }
+ * advance is staff-only. cancel is staff, or the customer proving
+ * reference + phone.
+ */
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const { id } = await params;
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      throw new ApiError(400, 'Request body must be valid JSON.');
+    const limit = rateLimit(clientKey(request, 'booking-patch'), 60, 10 * 60_000);
+    if (!limit.allowed) {
+      throw new ApiError(429, `Too many updates. Retry in ${limit.retryAfterSeconds}s.`);
     }
-    const action =
-      body && typeof body === 'object'
-        ? (body as Record<string, unknown>).action
-        : undefined;
+    const { id } = await params;
+    const body = await readJsonBody(request) as Record<string, unknown>;
+    const action = body.action;
+    const staff = staffFromRequest(request);
     const repo = getBookingsRepository();
+    if (action === 'advance') {
+      requireStaff(staff);
+    } else if (action === 'cancel' && !staff) {
+      const booking = await repo.get(decodeURIComponent(id));
+      const phone = typeof body.phone === 'string' ? body.phone : '';
+      if (!booking || !phoneMatches(booking.phone, phone)) {
+        throw new ApiError(404, 'Booking not found.');
+      }
+    }
     const booking = await transitionBooking(repo, decodeURIComponent(id), action);
     return Response.json({ dataMode: repo.mode, booking });
   } catch (error) {

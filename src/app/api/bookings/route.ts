@@ -1,37 +1,32 @@
 import { STATUS_FLOW, type BookingStatus } from '@/lib/bookings';
+import { staffFromRequest } from '@/server/auth';
 import { ApiError, createBookingViaApi } from '@/server/booking-service';
 import { getBookingsRepository } from '@/server/bookings-repository';
+import { errorResponse, readJsonBody, requireStaff } from '@/server/http';
+import { clientKey, rateLimit } from '@/server/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * Demo API: unauthenticated. Before exposing a real deployment, staff
- * mutations and customer data must sit behind real authentication and
- * authorisation. See README "Demo vs production".
+ * Booking API. Listing all bookings is staff-only; creating a booking is
+ * public (customer request) but rate-limited and size-limited. Customer
+ * tracking goes through POST /api/track (reference + phone).
  */
-function errorResponse(error: unknown) {
-  if (error instanceof ApiError) {
-    return Response.json(
-      { error: error.message, details: error.details ?? null },
-      { status: error.status },
-    );
-  }
-  console.error(error);
-  return Response.json({ error: 'Internal server error.' }, { status: 500 });
-}
-
 export async function GET(request: Request) {
   try {
+    requireStaff(staffFromRequest(request));
     const params = new URL(request.url).searchParams;
     const status = params.get('status') ?? undefined;
     if (status && ![...STATUS_FLOW, 'cancelled'].includes(status as BookingStatus)) {
       throw new ApiError(400, `Unknown status "${status}".`);
     }
+    const query = params.get('q') ?? undefined;
+    if (query && query.length > 100) throw new ApiError(400, 'Search query is too long.');
     const repo = getBookingsRepository();
     const bookings = await repo.list({
       status: status as BookingStatus | undefined,
       date: params.get('date') ?? undefined,
-      query: params.get('q') ?? undefined,
+      query,
     });
     return Response.json({ dataMode: repo.mode, bookings });
   } catch (error) {
@@ -41,16 +36,15 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      throw new ApiError(400, 'Request body must be valid JSON.');
+    const limit = rateLimit(clientKey(request, 'booking-create'), 20, 10 * 60_000);
+    if (!limit.allowed) {
+      throw new ApiError(429, `Too many booking attempts. Retry in ${limit.retryAfterSeconds}s.`);
     }
+    const body = await readJsonBody(request);
     const idempotencyKey =
-      request.headers.get('idempotency-key') ??
+      request.headers.get('idempotency-key')?.slice(0, 120) ??
       (body && typeof body === 'object'
-        ? String((body as Record<string, unknown>).idempotencyKey ?? '') || undefined
+        ? String((body as Record<string, unknown>).idempotencyKey ?? '').slice(0, 120) || undefined
         : undefined);
     const repo = getBookingsRepository();
     const { booking, created } = await createBookingViaApi(repo, body, idempotencyKey);
