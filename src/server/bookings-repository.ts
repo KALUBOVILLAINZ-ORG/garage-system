@@ -6,6 +6,8 @@ import {
   type BookingStatus,
 } from '../lib/bookings.ts';
 import { todayIso } from '../lib/format.ts';
+import { getDbPool } from './db.ts';
+import { decryptField, encryptField, phoneBlindIndex } from './field-crypto.ts';
 
 export type BookingFilter = { status?: BookingStatus; date?: string; query?: string };
 
@@ -72,6 +74,7 @@ type Row = {
   booking_date: string | Date; time_slot: string; notes: string;
   status: BookingStatus; source: 'seed' | 'customer'; created_at: string | Date;
   consent?: Booking['consent'] | null;
+  phone_encrypted?: string | null;
 };
 
 function rowToBooking(row: Row): Booking {
@@ -81,7 +84,8 @@ function rowToBooking(row: Row): Booking {
     ? row.created_at.toISOString() : new Date(row.created_at).toISOString();
   return {
     id: row.id, reference: row.reference, serviceId: row.service_id,
-    customerName: row.customer_name, phone: row.phone,
+    customerName: row.customer_name,
+    phone: row.phone_encrypted ? decryptField(row.phone_encrypted) : row.phone,
     vehiclePlate: row.vehicle_plate, vehicleModel: row.vehicle_model,
     date, timeSlot: row.time_slot, notes: row.notes, status: row.status,
     source: row.source, createdAt, consent: row.consent ?? undefined,
@@ -99,9 +103,17 @@ export class PostgresBookingsRepository implements BookingsRepository {
   constructor(db: Queryable) { this.db = db; }
 
   async list(filter: BookingFilter = {}) {
+    const clauses: string[] = [];
+    const params: unknown[] = [];
+    if (filter.status) { params.push(filter.status); clauses.push(`status = $${params.length}`); }
+    if (filter.date) { params.push(filter.date); clauses.push(`booking_date = $${params.length}`); }
+    const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
     const { rows } = await this.db.query(
-      'SELECT * FROM bookings ORDER BY booking_date, time_slot, created_at');
-    return rows.map(rowToBooking).filter((b) => matches(b, filter));
+      `SELECT * FROM bookings ${where} ORDER BY booking_date, time_slot, created_at LIMIT 1000`,
+      params);
+    // Free-text search stays in memory over the bounded, filtered set so
+    // user input never becomes SQL text (injection-proof by construction).
+    return rows.map(rowToBooking).filter((b) => matches(b, { query: filter.query }));
   }
   async get(idOrReference: string) {
     const { rows } = await this.db.query(
@@ -124,12 +136,14 @@ export class PostgresBookingsRepository implements BookingsRepository {
         const { rows } = await this.db.query(
           `INSERT INTO bookings (id, reference, service_id, customer_name, phone,
              vehicle_plate, vehicle_model, booking_date, time_slot, notes, status,
-             source, idempotency_key, created_at, consent)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15::jsonb) RETURNING *`,
+             source, idempotency_key, created_at, consent, phone_encrypted, phone_blind_index)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15::jsonb,$16,$17) RETURNING *`,
           [booking.id, booking.reference, booking.serviceId, booking.customerName,
-           booking.phone, booking.vehiclePlate, booking.vehicleModel, booking.date,
+           encryptField(booking.phone) ? '' : booking.phone,
+           booking.vehiclePlate, booking.vehicleModel, booking.date,
            booking.timeSlot, booking.notes, booking.status, booking.source,
-           idempotencyKey ?? null, booking.createdAt, JSON.stringify(booking.consent ?? null)]);
+           idempotencyKey ?? null, booking.createdAt, JSON.stringify(booking.consent ?? null),
+           encryptField(booking.phone), phoneBlindIndex(booking.phone)]);
         return { booking: rowToBooking(rows[0]), created: true };
       } catch (error) {
         const code = (error as { code?: string }).code;
@@ -160,15 +174,11 @@ let singleton: BookingsRepository | undefined;
  */
 export function getBookingsRepository(): BookingsRepository {
   if (singleton) return singleton;
-  const url = process.env.DATABASE_URL;
-  if (!url) {
+  const pool = getDbPool();
+  if (!pool) {
     singleton = new MemoryBookingsRepository();
     return singleton;
   }
-  // Lazy require keeps pg out of demo-mode startup paths.
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { Pool } = require('pg') as typeof import('pg');
-  const pool = new Pool({ connectionString: url });
   singleton = new PostgresBookingsRepository(pool as unknown as Queryable);
   return singleton;
 }

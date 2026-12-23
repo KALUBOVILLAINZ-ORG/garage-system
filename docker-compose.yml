@@ -1,17 +1,36 @@
+# Production shape: app connects as least-privilege garage_app role,
+# database is never published to the host, secrets are required.
+# Put this behind an HTTPS reverse proxy (Caddy/nginx) in production;
+# do not expose port 3000 directly to the internet.
 services:
   app:
     build: .
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     environment:
       NODE_ENV: production
-      # Empty = demo/in-memory API mode. Set in .env for PostgreSQL mode.
       STAFF_USERNAME: ${STAFF_USERNAME:-}
       STAFF_PASSWORD_HASH: ${STAFF_PASSWORD_HASH:-}
-      SESSION_SECRET: ${SESSION_SECRET:-}
+      STAFF_ROLE: ${STAFF_ROLE:-}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET (32+ chars) in .env}
       ALLOW_DEMO_STAFF_LOGIN: ${ALLOW_DEMO_STAFF_LOGIN:-}
-      DATABASE_URL: ${DATABASE_URL:-}
+      DATABASE_URL: postgres://garage_app:${GARAGE_APP_PASSWORD:?Set GARAGE_APP_PASSWORD in .env}@db:5432/${POSTGRES_DB:-garage}
+      DATABASE_SSL: ${DATABASE_SSL:-}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:-}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      CONTROLLER_NAME: ${CONTROLLER_NAME:-}
+      CONTROLLER_ADDRESS: ${CONTROLLER_ADDRESS:-}
+      DPO_NAME: ${DPO_NAME:-}
+      DPO_EMAIL: ${DPO_EMAIL:-}
+      DPO_PHONE: ${DPO_PHONE:-}
     ports:
-      - "${APP_PORT:-3000}:3000"
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
     depends_on:
       db:
         condition: service_healthy
@@ -25,13 +44,25 @@ services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+    security_opt:
+      - no-new-privileges:true
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-garage}
       POSTGRES_USER: ${POSTGRES_USER:-garage}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      GARAGE_APP_PASSWORD: ${GARAGE_APP_PASSWORD:?Set GARAGE_APP_PASSWORD in .env}
+    # No ports: PostgreSQL is reachable only on the compose network.
     volumes:
       - garage-db:/var/lib/postgresql/data
       - ./db/migrations:/docker-entrypoint-initdb.d:ro
+      - ./db/init/zz-app-role.sh:/docker-entrypoint-initdb.d/zz-app-role.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-garage} -d $${POSTGRES_DB:-garage}"]
       interval: 10s
