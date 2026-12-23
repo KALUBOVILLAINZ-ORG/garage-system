@@ -4,9 +4,8 @@ A customisable garage platform template: one codebase configured per garage —
 commercial website, online booking, customer portal and staff workshop
 queue — as a mobile-first PWA.
 
-> **Branch note (`dev-shank`):** this branch is autonomous Muse work at
-> Shank's request (from 23 Dec 2026), extending the Day 1–2 pair-programming
-> work on `main`. It is generated work for review, not code Shank wrote.
+> **Branch note:** this branch extends the Day 1–2 work on `main`
+> (from 23 Dec 2026) and is under review before merging.
 > `main` is untouched.
 
 ## What works today

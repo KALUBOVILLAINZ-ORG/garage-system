@@ -3,15 +3,16 @@
 Mirror of GitHub Issue #1:
 https://github.com/KALUBOVILLAINZ-ORG/garage-system/issues/1
 
-Shank's instruction: mark whatever failed or is unverified so he can
-check/fix later. Only check/close an item with evidence (test, build,
+Mark whatever failed or is unverified so it can be checked
+and fixed later. Only check/close an item with evidence (test, build,
 HTTP check, screenshot, or live run). Keep this file and Issue #1 in
 sync in both directions.
 
 ## Open — blocked / failed
 
 - [ ] **CI workflow cannot be pushed.** The GitHub App lacks `workflows`
-  permission, so `.github/workflows/ci.yml` cannot be created by Muse.
+  permission, so `.github/workflows/ci.yml` cannot be created through
+  the integration.
   Exact workflow is prepared in `docs/CI.md`. Fix: grant the permission
   or add the file manually, then confirm a green CI run. Do not retry
   the push repeatedly unless permission evidence changes.

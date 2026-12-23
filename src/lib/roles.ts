@@ -1,5 +1,5 @@
 /**
- * Staff roles/permissions — PROPOSAL, not locked by Shank.
+ * Staff roles/permissions — PROPOSAL, not locked yet.
  * Owner/manager/receptionist/mechanic is a starting model to validate
  * with a real garage. Deny by default: unknown role/permission = false.
  */
