@@ -12,22 +12,36 @@ queue — as a mobile-first PWA.
 ## What works today
 
 Demo hero journey with typed seed data and browser persistence, plus a
-server API layer:
+server API layer, staff auth scaffolding, job cards and inventory-lite.
+Known failures/unverified items are tracked in
+[`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md) and
+[GitHub Issue #1](https://github.com/KALUBOVILLAINZ-ORG/garage-system/issues/1)
+— check there before trusting any surface as production-ready:
 
 1. **Landing** (`/`) — editorial home page driven by the garage preset.
 2. **Services** (`/services`) — catalogue with guide prices and durations.
 3. **Booking** (`/book?service=<id>`) — validated request form with slot
    capacity, closed-day and consultation-only rules.
-4. **Customer portal** (`/portal`) — search, live job timeline, cancel
-   early bookings, view guide estimate.
-5. **Staff queue** (`/staff`) — stats, search/filters, status advancement,
-   and a job detail page (`/staff/[id]`) with a print-friendly guide
-   estimate/receipt.
-6. **API** — `GET /api/health`, `GET|POST /api/bookings`,
-   `GET|PATCH /api/bookings/[id]` (`action: advance|cancel`), with shared
-   domain validation, idempotency keys and proper HTTP errors
-   (400/404/409/422).
-7. **PWA** — installable manifest and a service worker that caches only
+4. **Customer portal** (`/portal`) — reference + phone tracking
+   verification, live job timeline, estimate approval/decline, cancel
+   early bookings.
+5. **Staff queue** (`/staff`, sign-in required) — stats, search/filters,
+   status advancement, and a job card page (`/staff/[id]`) with
+   labour/parts lines, estimate approval state, invoice totals with
+   configured tax, payment recording (pay-at-garage/bank transfer) and
+   print-friendly estimate/invoice.
+6. **Inventory-lite** (`/staff/inventory`) — demo parts catalogue, stock
+   movements tied to job lines, reorder flags.
+7. **Settings preview** (`/staff/settings`) — garage profile/branding/
+   services/booking rules/tax editable in the browser with JSON
+   export/import.
+8. **API** — `GET /api/health`, staff auth (`/api/auth/login|logout|me`),
+   `GET|POST /api/bookings`, `GET|PATCH /api/bookings/[id]`
+   (`action: advance|cancel`), `POST /api/track` (reference + phone).
+   Booking list and advance are staff-only; create/track are
+   rate-limited; bodies are size-limited. UI is API-first with graceful
+   local demo fallback, labelled in the UI.
+9. **PWA** — installable manifest and a service worker that caches only
    the public shell and an offline page. It never caches API, booking,
    portal or staff pages.
 
@@ -46,9 +60,14 @@ card form and no fake payment flow.
   via `src/server/bookings-repository.ts`; apply
   `db/migrations/001_bookings.sql` first (Docker Compose does this on
   first database initialisation).
-- **No authentication yet.** The API and staff pages are unauthenticated
-  demo surfaces. Do not expose a real deployment until staff/customer
-  auth, authorisation, rate limiting and audit logging are in place.
+- **Auth is scaffolding.** Single env-configured staff account with
+  scrypt-hashed password and signed session cookie; demo account only
+  outside production or with `ALLOW_DEMO_STAFF_LOGIN=1`. No user table,
+  roles, MFA, password reset or audit writes yet — see `docs/AUTH.md`.
+  Do not expose a real deployment until those are in place.
+- **Job cards / inventory / settings are browser-demo storage.**
+  Production schema is in `db/migrations/002_job_cards_inventory.sql`;
+  their repositories/APIs are not wired yet.
 - The shipped preset "Apex Auto Care" is fictional (`isDemo: true` in
   `src/config/garage.ts`). Prices/estimates are guide demo values, not a
   real garage, tax invoice or quote.
@@ -64,8 +83,12 @@ values to re-skin the whole app, including the PWA manifest.
 
 - `src/lib/bookings.ts` — pure domain: types, validation, slot capacity,
   status flow, seed data. Storage-agnostic and unit-tested.
-- `src/lib/estimate.ts` — guide estimate from the booked service; parts,
-  extra labour and tax are never invented.
+- `src/lib/job-card.ts` / `inventory.ts` / `settings.ts` — pure tested
+  domains for job lines/approval/totals/payments, stock movements and
+  settings validation/export.
+- `src/server/auth.ts` — scrypt password verification, signed staff
+  sessions, customer phone verification; `rate-limit.ts`/`http.ts` —
+  API guards.
 - `src/server/` — repository interface with in-memory and PostgreSQL
   implementations, plus the API service layer (input parsing, errors,
   transitions).
@@ -88,7 +111,7 @@ values to re-skin the whole app, including the PWA manifest.
 ```bash
 npm install
 npm run dev     # http://localhost:3000
-npm test        # domain + estimate + API service tests (node:test)
+npm test        # domain + API + auth tests (node:test)
 npm run lint
 npm run typecheck
 npm run build

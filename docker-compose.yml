@@ -5,6 +5,10 @@ services:
     environment:
       NODE_ENV: production
       # Empty = demo/in-memory API mode. Set in .env for PostgreSQL mode.
+      STAFF_USERNAME: ${STAFF_USERNAME:-}
+      STAFF_PASSWORD_HASH: ${STAFF_PASSWORD_HASH:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      ALLOW_DEMO_STAFF_LOGIN: ${ALLOW_DEMO_STAFF_LOGIN:-}
       DATABASE_URL: ${DATABASE_URL:-}
     ports:
       - "${APP_PORT:-3000}:3000"
