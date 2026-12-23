@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import styles from '../app/app.module.css';
 
-type Staff = { username: string; demo: boolean };
+type Staff = { username: string; demo: boolean; role?: string };
 
 /**
  * Client gate for staff surfaces. The real enforcement is server-side
@@ -55,14 +55,14 @@ export function StaffGate({ children }: { children: ReactNode }) {
   return (
     <>
       <p className={styles.demoNote} role="note">
-        Signed in as <strong>{staff?.username}</strong>
+        Signed in as <strong>{staff?.username}</strong>{staff?.role ? ` · role: ${staff.role} (proposal)` : ''}
         {staff?.demo ? ' (demo account — set STAFF_USERNAME / STAFF_PASSWORD_HASH for a real deployment)' : ''}.{' '}
-        <Link href="/staff">Queue</Link> · <Link href="/staff/inventory">Inventory</Link> ·{' '}
+        <Link href="/staff">Queue</Link> · <Link href="/staff/calendar">Calendar</Link> · <Link href="/staff/inventory">Inventory</Link> ·{' '}
         <Link href="/staff/settings">Settings</Link> ·{' '}
         <Link href="/staff/customers">Customers</Link> ·{' '}
         <Link href="/staff/reports">Reports</Link> ·{' '}
         <Link href="/staff/outbox">Outbox</Link> ·{' '}
-        <Link href="/staff/setup">Setup</Link> ·{' '}
+        <Link href="/staff/setup">Setup</Link> · <Link href="/staff/audit">Audit</Link> · <a href="/api/export">Export data</a> ·{' '}
         <button
           type="button"
           className={styles.chip}

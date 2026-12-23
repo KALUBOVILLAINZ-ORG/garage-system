@@ -33,6 +33,8 @@ export function JobDetailClient({ id }: { id: string }) {
   const [payAmount, setPayAmount] = useState('');
   const [payMethod, setPayMethod] = useState<PaymentMethod>('cash');
   const [payNote, setPayNote] = useState('');
+  const [invoiceNumber, setInvoiceNumber] = useState('');
+  const [invoiceNote, setInvoiceNote] = useState('');
 
   const booking = bookings?.find((b) => b.id === id || b.reference === id);
 
@@ -114,6 +116,14 @@ export function JobDetailClient({ id }: { id: string }) {
         <button type="button" className={styles.secondary} onClick={() => window.print()}>
           Print estimate / invoice
         </button>
+        <button type="button" className={styles.secondary} onClick={async () => {
+          try { const r = await fetch('/api/invoices', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bookingId: booking.id }) });
+            const d = await r.json() as { invoice?: { number: string; taxNote: string }; error?: string };
+            if (!r.ok || !d.invoice) throw new Error(d.error ?? 'Could not issue invoice. Sync the job card first (staff sign-in required).');
+            setInvoiceNumber(d.invoice.number); setInvoiceNote(d.invoice.taxNote); setMessage(`Invoice ${d.invoice.number} issued.`);
+          } catch (e) { setMessage(e instanceof Error ? e.message : 'Could not issue invoice.'); } }}>
+          Issue invoice number
+        </button>
       </div>
       {message ? <p className={styles.demoNote} role="status">{message}</p> : null}
       <BookingCard booking={booking} showTimeline>
@@ -145,7 +155,7 @@ export function JobDetailClient({ id }: { id: string }) {
             <p><strong>Job card / estimate</strong></p>
             <p>{booking.reference}</p>
             <p>{formatDate(booking.date)} · {booking.timeSlot}</p>
-            <p>Approval: <strong>{card.approval}</strong></p>
+            <p>Approval: <strong>{card.approval}</strong></p>{invoiceNumber ? <p>Invoice: <strong>{invoiceNumber}</strong></p> : null}{invoiceNote ? <p>{invoiceNote}</p> : null}
           </div>
         </div>
         <p>
@@ -205,7 +215,7 @@ export function JobDetailClient({ id }: { id: string }) {
           </>
         ) : null}
         <ul className={styles.invoiceNotes}>
-          <li>Guide/demo document only until a real garage, tax registration and invoice numbering are configured.</li>
+          <li>Tax-invoice layout preview. It is a tax invoice only when the garage tax registration/rate are configured (TAX_REGISTERED) and the preset is not demo; otherwise it is a guide/demo document.</li>
           <li>Pay at the garage or by bank transfer. No online card payment is taken.</li>
           <li>Job-card data is demo browser storage in this slice; production belongs in PostgreSQL (see db/migrations/002).</li>
         </ul>

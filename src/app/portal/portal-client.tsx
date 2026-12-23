@@ -12,6 +12,7 @@ import {
 import { loadSettings } from '@/lib/settings';
 import { deriveCustomers, historyLabel } from '@/lib/customers';
 import { useBookings } from '@/lib/use-bookings';
+import { consentAllows, grantConsent, loadConsents, revokeConsent, saveConsents, type ConsentScope, type PassportConsent } from '@/lib/passport';
 import styles from '../app.module.css';
 
 export function PortalClient() {
@@ -22,7 +23,14 @@ export function PortalClient() {
   const [trackError, setTrackError] = useState('');
   const [trackNote, setTrackNote] = useState('');
   const [cards, setCards] = useState<Record<string, JobCard>>({});
+  const [consents, setConsents] = useState<PassportConsent[]>([]);
+  const [passportPlate, setPassportPlate] = useState('');
+  const [passportGarage, setPassportGarage] = useState('');
+  const [passportMsg, setPassportMsg] = useState('');
 
+  useEffect(() => { // Sync from browser demo store (external system).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    try { setConsents(loadConsents()); } catch { /* demo */ } }, []);
   useEffect(() => {
     if (!bookings) return;
     const reload = () => {
@@ -168,6 +176,37 @@ export function PortalClient() {
           </article>
         )))}
       </div>
+
+
+      <h2 style={{ marginTop: '3rem' }}>Vehicle passport — account preview (proposal)</h2>
+      <p className={styles.hint}>
+        Proposal preview only: no cross-garage network or customer account
+        exists yet. This shows owner-controlled consent — you choose the
+        garage, what is shared and for how long, and can revoke any time.
+        Garage internal costs/notes would never be shared. Consents below
+        are saved only in this browser.
+      </p>
+      <form className={styles.form} aria-label="Grant passport consent preview"
+        onSubmit={(e) => { e.preventDefault();
+          try { const c = grantConsent({ plate: passportPlate, garageName: passportGarage, scopes: ['service-history'] as ConsentScope[], days: 30 });
+            const next = [c, ...consents]; setConsents(next); saveConsents(next);
+            setPassportMsg(`Preview consent granted for ${c.plate} to ${c.garageName} until ${c.expiresAt.slice(0,10)} (this browser only).`);
+          } catch (err) { setPassportMsg(err instanceof Error ? err.message : 'Could not grant consent.'); } }}>
+        <div className={styles.field}><label className={styles.label} htmlFor="passport-plate">Vehicle plate</label>
+          <input id="passport-plate" className={styles.input} value={passportPlate} onChange={(e)=>setPassportPlate(e.target.value)} required /></div>
+        <div className={styles.field}><label className={styles.label} htmlFor="passport-garage">Garage to share service history with</label>
+          <input id="passport-garage" className={styles.input} value={passportGarage} onChange={(e)=>setPassportGarage(e.target.value)} required /></div>
+        <div className={`${styles.actions} ${styles.fullWidth}`}>
+          <button type="submit" className={styles.primary}>Grant 30-day preview consent</button></div>
+        {passportMsg ? <p className={`${styles.hint} ${styles.fullWidth}`} role="status">{passportMsg}</p> : null}
+      </form>
+      {consents.length > 0 ? <div className={styles.grid}>{consents.map((c) => (
+        <article key={c.id} className={styles.card}>
+          <h3 className={styles.cardTitle}>{c.plate} → {c.garageName}</h3>
+          <p className={styles.cardMeta}>{c.scopes.join(', ')} · until {c.expiresAt.slice(0,10)} · {consentAllows(c,'service-history') ? 'active (preview)' : 'revoked/expired'}</p>
+          {consentAllows(c,'service-history') ? <button type="button" className={styles.danger}
+            onClick={() => { const next = consents.map((x)=>x.id===c.id?revokeConsent(x):x); setConsents(next); saveConsents(next); }}>Revoke</button> : null}
+        </article>))}</div> : null}
 
       <h2 style={{ marginTop: '3rem' }}>Demo bookings in this browser</h2>
       <p className={styles.hint}>

@@ -166,3 +166,22 @@ build); it needs `workflows` permission or manual addition as
 These directions come from the 19 Dec 2026 product analysis and are not
 locked decisions. Nothing in this demo should be presented as a real
 garage, real prices, or a production system.
+
+
+## Batch: roles, audit, invoices, calendar, passport preview, export
+
+- Roles/permissions (owner/manager/receptionist/mechanic) are a
+  **proposal** enforced server-side with deny-by-default tests;
+  `STAFF_ROLE` sets the configured account's role.
+- Audit log writes for login (incl. denied), booking transitions, ops
+  updates, invoice issue and data export; view at `/staff/audit`
+  (owner/manager). Owner-only backup at `GET /api/export`.
+- Invoice numbering `INV-YYYY-NNNN` (`POST /api/invoices`, sequence
+  table in migration 004); printable layout is a tax invoice only when
+  tax registration is configured — otherwise labelled demo/guide.
+- Booking calendar/bay schedule at `/staff/calendar`.
+- Customer portal vehicle-passport consent is a **proposal preview**
+  saved in the browser only; no cross-garage network exists.
+- PostgreSQL ops repository is row-level where feasible with JSONB
+  fallback for orphan demo cards; live PostgreSQL remains unverified
+  (see `docs/KNOWN_ISSUES.md` / Issue #1).
