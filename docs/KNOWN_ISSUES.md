@@ -22,6 +22,11 @@ sync in both directions.
 
 ## Open — unverified (not yet proven)
 
+- [ ] **npm audit: 4 high, dev-only.** domutils via htmlparser2/linkedom
+  under @astryxdesign/cli (devDependency). Not in production runtime.
+  `npm audit fix --force` would downgrade the CLI to 0.7.11 (breaking);
+  do not run it. Revisit when a newer CLI ships a fixed chain.
+
 - [ ] **Docker runtime unverified.** `Dockerfile`/`docker-compose.yml`
   are written but no `docker compose up --build` run has been verified
   in this environment.
