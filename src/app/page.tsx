@@ -1,19 +1,14 @@
 import Link from 'next/link';
 import { garage } from '@/config/garage';
 import { Reveal } from '@/components/reveal';
+import { formatDuration, formatPrice } from '@/lib/format';
 import styles from './home.module.css';
-
-function formatDuration(minutes: number): string {
-  if (minutes < 60) return `${minutes} min`;
-  const hours = minutes / 60;
-  return `${hours % 1 === 0 ? hours : hours.toFixed(1)} hrs`;
-}
 
 const marqueeItems = garage.services.map((s) => s.name);
 
 export default function Home() {
   return (
-    <main>
+    <main id="main-content">
       <section className={styles.hero}>
         <Reveal>
           <p className={styles.eyebrow}>{garage.name} — Colombo</p>
@@ -27,8 +22,8 @@ export default function Home() {
         </Reveal>
         <Reveal delay={120}>
           <p className={styles.lede}>
-            {garage.tagline} Book online in under a minute, track your
-            vehicle in real time, and collect it when we say it is ready.
+            {garage.tagline} Book online, track your vehicle through the workshop,
+            and collect it when we say it is ready.
           </p>
         </Reveal>
         <Reveal delay={240}>
@@ -66,6 +61,7 @@ export default function Home() {
                   : '/services'
               }
               className={styles.serviceRow}
+              aria-label={service.bookableOnline ? `Book ${service.name}` : `View ${service.name} details`}
             >
               <span className={styles.serviceNumber}>
                 {String(index + 1).padStart(2, '0')}
@@ -78,7 +74,7 @@ export default function Home() {
               </span>
               <span className={styles.serviceMeta}>
                 <span className={styles.servicePrice}>
-                  {garage.currency} {service.priceLkr.toLocaleString()}
+                  {formatPrice(service.priceLkr)}
                 </span>
                 <span className={styles.serviceDuration} style={{ display: 'block' }}>
                   {service.bookableOnline
@@ -103,14 +99,14 @@ export default function Home() {
         <Reveal>
           <div className={styles.sectionHead}>
             <span className={styles.sectionIndex}>02</span>
-            <h2 className={styles.sectionTitle}>Why us</h2>
+            <h2 className={styles.sectionTitle}>How it works</h2>
           </div>
         </Reveal>
         <div className={styles.stats}>
-          <Reveal><div><p className={styles.statValue}>12<em>+</em></p><p className={styles.statLabel}>Years on the road in Colombo</p></div></Reveal>
-          <Reveal delay={80}><div><p className={styles.statValue}>4.9<em>★</em></p><p className={styles.statLabel}>Average customer rating</p></div></Reveal>
-          <Reveal delay={160}><div><p className={styles.statValue}>60<em>s</em></p><p className={styles.statLabel}>To book a service online</p></div></Reveal>
-          <Reveal delay={240}><div><p className={styles.statValue}>24<em>/7</em></p><p className={styles.statLabel}>Breakdown towing in the city</p></div></Reveal>
+          <Reveal><div><p className={styles.statValue}>01</p><p className={styles.statLabel}>Book a service and time online — no payment taken upfront.</p></div></Reveal>
+          <Reveal delay={80}><div><p className={styles.statValue}>02</p><p className={styles.statLabel}>We confirm your request and quote before any work begins.</p></div></Reveal>
+          <Reveal delay={160}><div><p className={styles.statValue}>03</p><p className={styles.statLabel}>Track your vehicle live in the customer portal.</p></div></Reveal>
+          <Reveal delay={240}><div><p className={styles.statValue}>04</p><p className={styles.statLabel}>Collect when it is ready and pay at the garage.</p></div></Reveal>
         </div>
       </section>
 
@@ -132,6 +128,7 @@ export default function Home() {
           <span>© {new Date().getFullYear()} {garage.name}</span>
           <span>{garage.address}</span>
           <span>{garage.openingHours}</span>
+          {garage.isDemo ? <span>Demo garage preset</span> : null}
         </div>
       </section>
     </main>
