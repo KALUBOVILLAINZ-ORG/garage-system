@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { garage } from '@/config/garage';
 import styles from '../app.module.css';
 import { StaffClient } from './staff-client';
+import { StaffGate } from '@/components/staff-gate';
 
 export const metadata: Metadata = {
   title: `Staff queue · ${garage.name}`,
@@ -17,7 +18,7 @@ export default function StaffPage() {
         Confirm requests, move vehicles through the workshop, and mark them
         ready. Customers see every change in their portal.
       </p>
-      <StaffClient />
+      <StaffGate><StaffClient /></StaffGate>
     </main>
   );
 }

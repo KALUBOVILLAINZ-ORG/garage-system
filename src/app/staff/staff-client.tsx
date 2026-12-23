@@ -26,7 +26,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 ];
 
 export function StaffClient() {
-  const { bookings, update, reset } = useBookings();
+  const { bookings, update, reset, mode } = useBookings();
   const [filter, setFilter] = useState<Filter>('active');
   const [query, setQuery] = useState('');
 
@@ -172,8 +172,9 @@ export function StaffClient() {
       )}
 
       <p className={styles.demoNote}>
-        Demo data lives in this browser. Status changes here update the
-        customer portal immediately.{' '}
+        {mode === 'api'
+          ? 'Connected to the booking API (PostgreSQL when DATABASE_URL is set, otherwise server demo memory). Status changes PATCH the API and mirror locally for the portal demo.'
+          : 'Local demo mode: data lives in this browser. Status changes here update the customer portal immediately.'}{' '}
         <button type="button" className={styles.chip} onClick={reset}>
           Reset demo bookings
         </button>

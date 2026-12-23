@@ -14,7 +14,7 @@ import {
   type BookingInput,
 } from '@/lib/bookings';
 import { formatDate, formatDuration, formatPrice, todayIso } from '@/lib/format';
-import { useBookings } from '@/lib/use-bookings';
+import { createBookingViaApiClient, useBookings } from '@/lib/use-bookings';
 import styles from '../app.module.css';
 
 const bookableServices = garage.services.filter((s) => s.bookableOnline);
@@ -52,7 +52,10 @@ export function BookingForm() {
     setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
-  const onSubmit = (event: FormEvent) => {
+  const [submitting, setSubmitting] = useState(false);
+  const [apiNote, setApiNote] = useState('');
+
+  const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const existing = bookings ?? [];
     const validation = validateBooking(input, existing, todayIso());
@@ -63,8 +66,17 @@ export function BookingForm() {
         ?.focus();
       return;
     }
-    const booking = createBooking(input, existing);
-    update([booking, ...existing]);
+    setSubmitting(true);
+    // API first (server validation + repository); graceful local demo
+    // fallback when the API is unavailable. Either way the booking is
+    // mirrored locally so portal/staff demo sync keeps working.
+    const apiBooking = await createBookingViaApiClient({ ...input });
+    const booking = apiBooking ?? createBooking(input, existing);
+    setApiNote(apiBooking
+      ? 'Saved through the booking API and mirrored in this browser for the portal demo.'
+      : 'Booking API unavailable, so this demo booking was saved in this browser only.');
+    update([booking, ...existing.filter((b) => b.id !== booking.id && b.reference !== booking.reference)]);
+    setSubmitting(false);
     setConfirmed(booking);
   };
 
@@ -80,6 +92,7 @@ export function BookingForm() {
             confirms requests before work begins; no payment is taken online
             in this demo.
           </p>
+          {apiNote ? <p className={styles.hint}>{apiNote}</p> : null}
         </div>
         <div className={styles.actions}>
           <Link href="/portal" className={styles.primary}>
@@ -281,8 +294,8 @@ export function BookingForm() {
         ) : null}
 
         <div className={`${styles.actions} ${styles.fullWidth}`}>
-          <button type="submit" className={styles.primary}>
-            Request booking
+          <button type="submit" className={styles.primary} disabled={submitting}>
+            {submitting ? 'Requesting…' : 'Request booking'}
           </button>
           <Link href="/services" className={styles.secondary}>
             Compare services
