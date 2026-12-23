@@ -22,6 +22,12 @@ sync in both directions.
 
 ## Open — unverified (not yet proven)
 
+- [x] **Portal privacy fixed.** The portal previously listed demo
+  bookings and all vehicle history. It now shows nothing until
+  reference + phone verify, then only that booking, its estimate,
+  same phone+plate history and passport consent for that plate.
+  Seed/other-customer data is never rendered customer-facing.
+
 - [ ] **npm audit: 4 high, dev-only.** domutils via htmlparser2/linkedom
   under @astryxdesign/cli (devDependency). Not in production runtime.
   `npm audit fix --force` would downgrade the CLI to 0.7.11 (breaking);

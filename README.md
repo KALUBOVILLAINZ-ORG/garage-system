@@ -21,9 +21,11 @@ Known failures/unverified items are tracked in
 2. **Services** (`/services`) — catalogue with guide prices and durations.
 3. **Booking** (`/book?service=<id>`) — validated request form with slot
    capacity, closed-day and consultation-only rules.
-4. **Customer portal** (`/portal`) — reference + phone tracking
-   verification, live job timeline, estimate approval/decline, cancel
-   early bookings.
+4. **Customer portal** (`/portal`) — private by design: no account and
+   no public booking list. Nothing is shown until reference + phone
+   verify; then only that booking, its estimate approval/decline,
+   cancel option, and history for the same phone + plate are visible.
+   Seed/demo bookings and other customers are never listed.
 5. **Staff queue** (`/staff`, sign-in required) — stats, search/filters,
    status advancement, and a job card page (`/staff/[id]`) with
    labour/parts lines, estimate approval state, invoice totals with
@@ -35,8 +37,8 @@ Known failures/unverified items are tracked in
    services/booking rules/tax editable in the browser with JSON
    export/import.
 8. **Customers/vehicles** (`/staff/customers`) — records derived from
-   bookings with per-vehicle service history and search; portal shows
-   vehicle history too.
+   bookings with per-vehicle service history and search (staff-only);
+   the portal shows history only for a verified phone + plate.
 9. **Reports** (`/staff/reports`) — daily sales, collected/pending
    payments, status counts, service mix, 7-day sales bars (no chart deps).
 10. **Notification outbox** (`/staff/outbox`) — booking confirmation and
@@ -56,9 +58,9 @@ Known failures/unverified items are tracked in
    the public shell and an offline page. It never caches API, booking,
    portal or staff pages.
 
-A booking made in `/book` appears immediately in `/portal` and `/staff`
-(browser store, including across tabs). Demo bookings are labelled and can
-be reset from the staff page. Payment is pay-at-garage only; there is no
+A booking made in `/book` can be tracked in `/portal` after reference +
+phone verification, and appears in the staff queue. Demo seed bookings
+are staff-side only and never appear in the customer portal. Payment is pay-at-garage only; there is no
 card form and no fake payment flow.
 
 ## Demo vs production — read this
