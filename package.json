@@ -7,8 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/bookings.test.ts src/lib/estimate.test.ts src/lib/job-card.test.ts src/lib/ops.test.ts src/server/booking-service.test.ts src/server/auth.test.ts src/server/ops-repository.test.ts src/lib/ops2.test.ts src/server/staff-users.test.ts",
-    "typecheck": "tsc --noEmit"
+    "test": "node --test src/lib/bookings.test.ts src/lib/estimate.test.ts src/lib/job-card.test.ts src/lib/ops.test.ts src/server/booking-service.test.ts src/server/auth.test.ts src/server/ops-repository.test.ts src/lib/ops2.test.ts src/server/staff-users.test.ts src/lib/batch2.test.ts",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node scripts/e2e-http.mjs"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.24",

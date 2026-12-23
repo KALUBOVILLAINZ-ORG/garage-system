@@ -70,5 +70,9 @@ button:focus-visible {
 }
 
 @media print {
-  header, nav, .skip-link { display: none !important; }
+  header, nav, .skip-link, .print-hide { display: none !important; }
+  body { padding: 0 !important; }
+  a { color: #000 !important; text-decoration: none; }
+  @page { margin: 14mm; }
 }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

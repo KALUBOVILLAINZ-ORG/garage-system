@@ -197,7 +197,16 @@ export function JobDetailClient({ id }: { id: string }) {
             </button>
           ) : null}
           {card.approval === 'sent' ? (
-            <p className={styles.hint}>Waiting for customer approval in the portal (demo: same browser).</p>
+            <><p className={styles.hint}>Waiting for customer approval in the portal, or send the signed approval link:</p>
+            <button type="button" className={styles.secondary} onClick={async () => {
+              try { const r = await fetch('/api/approval-link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bookingId: booking.id }) });
+                const d = await r.json() as { url?: string; error?: string };
+                if (!r.ok || !d.url) throw new Error(d.error ?? 'Could not create approval link.');
+                const full = `${window.location.origin}${d.url}`;
+                await navigator.clipboard?.writeText(full).catch(() => {});
+                setMessage(`Approval link (copied if permitted): ${full}`);
+              } catch (e) { setMessage(e instanceof Error ? e.message : 'Could not create approval link.'); } }}>
+              Create customer approval link</button></>
           ) : null}
           {card.approval === 'approved' ? (
             <p className={styles.hint}>Customer approved this estimate total.</p>

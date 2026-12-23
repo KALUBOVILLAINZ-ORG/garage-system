@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { garage } from '@/config/garage';
 import styles from './app-nav.module.css';
+import { LanguageToggle } from './language-toggle';
 
 const items = [
   { href: '/', label: 'Home' },
@@ -37,6 +38,7 @@ export function AppNav() {
             </Link>
           ))}
         </nav>
+        <LanguageToggle />
         <Link href="/book" className={styles.bookButton}>
           Book a service
         </Link>

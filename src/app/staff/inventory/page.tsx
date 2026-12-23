@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { StaffGate } from '@/components/staff-gate';
 import { InventoryClient } from './inventory-client';
+import { PurchasingClient } from './purchasing-client';
 import styles from '../../app.module.css';
 
 export const metadata: Metadata = { title: 'Inventory — Staff' };
@@ -17,6 +18,7 @@ export default function InventoryPage() {
       </p>
       <StaffGate>
         <InventoryClient />
+        <PurchasingClient />
       </StaffGate>
     </main>
   );
