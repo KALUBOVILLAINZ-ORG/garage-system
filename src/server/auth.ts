@@ -13,7 +13,8 @@ import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypt
 export const SESSION_COOKIE = 'garage_staff_session';
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
 
-export type StaffIdentity = { username: string; demo: boolean };
+import { isStaffRole, type StaffRole } from '../lib/roles.ts';
+export type StaffIdentity = { username: string; demo: boolean; role: StaffRole };
 
 export function hashPassword(password: string, saltHex = randomBytes(16).toString('hex')): string {
   const hash = scryptSync(password, Buffer.from(saltHex, 'hex'), 64).toString('hex');
@@ -47,14 +48,14 @@ export function authenticateStaff(
   const configuredHash = env.STAFF_PASSWORD_HASH;
   if (configuredUser && configuredHash) {
     if (username === configuredUser && verifyPassword(password, configuredHash)) {
-      return { username, demo: false };
+      return { username, demo: false, role: isStaffRole(env.STAFF_ROLE) ? env.STAFF_ROLE : 'owner' };
     }
     return null;
   }
   if (demoLoginAllowed(env)
     && username === DEMO_STAFF.username
     && password === DEMO_STAFF.password) {
-    return { username, demo: true };
+    return { username, demo: true, role: 'owner' };
   }
   return null;
 }
@@ -73,6 +74,7 @@ export function createSessionToken(
   const payload = Buffer.from(JSON.stringify({
     sub: identity.username,
     demo: identity.demo,
+    role: identity.role,
     exp: nowSeconds + SESSION_TTL_SECONDS,
   })).toString('base64url');
   const signature = createHmac('sha256', sessionSecret(env)).update(payload).digest('base64url');
@@ -98,12 +100,12 @@ export function verifySessionToken(
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {
     const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
-      sub?: unknown; demo?: unknown; exp?: unknown;
+      sub?: unknown; demo?: unknown; exp?: unknown; role?: unknown;
     };
     if (typeof data.sub !== 'string' || typeof data.exp !== 'number' || data.exp <= nowSeconds) {
       return null;
     }
-    return { username: data.sub, demo: data.demo === true };
+    return { username: data.sub, demo: data.demo === true, role: isStaffRole(data.role) ? data.role : 'owner' };
   } catch {
     return null;
   }

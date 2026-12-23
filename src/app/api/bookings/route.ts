@@ -2,7 +2,7 @@ import { STATUS_FLOW, type BookingStatus } from '@/lib/bookings';
 import { staffFromRequest } from '@/server/auth';
 import { ApiError, createBookingViaApi } from '@/server/booking-service';
 import { getBookingsRepository } from '@/server/bookings-repository';
-import { errorResponse, readJsonBody, requireStaff } from '@/server/http';
+import { errorResponse, readJsonBody, requirePermission } from '@/server/http';
 import { clientKey, rateLimit } from '@/server/rate-limit';
 import { notificationFor } from '@/lib/notifications';
 import { getOpsRepository } from '@/server/ops-repository';
@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(request: Request) {
   try {
-    requireStaff(staffFromRequest(request));
+    requirePermission(staffFromRequest(request),'booking.view');
     const params = new URL(request.url).searchParams;
     const status = params.get('status') ?? undefined;
     if (status && ![...STATUS_FLOW, 'cancelled'].includes(status as BookingStatus)) {

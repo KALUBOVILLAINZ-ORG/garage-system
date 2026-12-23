@@ -32,3 +32,11 @@ export function errorResponse(error: unknown): Response {
 export function requireStaff(identity: unknown): asserts identity {
   if (!identity) throw new ApiError(401, 'Staff sign-in required.');
 }
+
+import { can, type Permission } from '../lib/roles.ts';
+import type { StaffIdentity } from './auth.ts';
+export function requirePermission(identity: StaffIdentity | null, permission: Permission): StaffIdentity {
+  requireStaff(identity);
+  if (!can(identity.role, permission)) throw new ApiError(403, `Your role (${identity.role}) cannot do this (${permission}). Roles are a proposal pending validation.`);
+  return identity;
+}

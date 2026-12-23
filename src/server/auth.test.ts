@@ -37,7 +37,7 @@ test('configured staff credentials authenticate; others are denied', () => {
 });
 
 test('session tokens verify, expire and reject tampering', () => {
-  const token = createSessionToken({ username: 'owner', demo: false }, prodEnv, 1000);
+  const token = createSessionToken({ username: 'owner', demo: false, role: 'owner' }, prodEnv, 1000);
   assert.equal(verifySessionToken(token, prodEnv, 1001)?.username, 'owner');
   assert.equal(verifySessionToken(token, prodEnv, 1000 + 9 * 60 * 60), null);
   assert.equal(verifySessionToken(`${token}x`, prodEnv, 1001), null);

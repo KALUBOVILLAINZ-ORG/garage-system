@@ -1,7 +1,7 @@
 import { phoneMatches, staffFromRequest } from '@/server/auth';
 import { ApiError, transitionBooking } from '@/server/booking-service';
 import { getBookingsRepository } from '@/server/bookings-repository';
-import { errorResponse, readJsonBody, requireStaff } from '@/server/http';
+import { errorResponse, readJsonBody, requirePermission } from '@/server/http';
 import { clientKey, rateLimit } from '@/server/rate-limit';
 import { notificationFor } from '@/lib/notifications';
 import { getOpsRepository } from '@/server/ops-repository';
@@ -49,7 +49,7 @@ export async function PATCH(
     const staff = staffFromRequest(request);
     const repo = getBookingsRepository();
     if (action === 'advance') {
-      requireStaff(staff);
+      requirePermission(staff,'booking.advance');
     } else if (action === 'cancel' && !staff) {
       const booking = await repo.get(decodeURIComponent(id));
       const phone = typeof body.phone === 'string' ? body.phone : '';
@@ -58,6 +58,7 @@ export async function PATCH(
       }
     }
     const booking = await transitionBooking(repo, decodeURIComponent(id), action);
+    if (staff) await getOpsRepository().audit({actor:staff.username,actorRole:staff.role,action:`booking.${String(action)}`,entity:'booking',entityId:booking.reference,detail:{status:booking.status}}).catch(()=>{});
     await getOpsRepository().enqueue(notificationFor(booking, booking.status === 'ready' ? 'ready-for-collection' : 'status-change')).catch(() => {});
     return Response.json({ dataMode: repo.mode, booking });
   } catch (error) {
