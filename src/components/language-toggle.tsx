@@ -1,24 +1,34 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { LOCALES, loadLocale, saveLocale, t, type Locale } from '@/lib/i18n';
 
+import { LOCALES } from '@/lib/i18n';
+import { useLocale } from './locale-provider';
+import styles from './language-toggle.module.css';
+
+/**
+ * Segmented EN | සිංහල toggle. Real buttons (keyboard accessible,
+ * aria-pressed active state), persisted via LocaleProvider. First
+ * render is the default locale, matching server HTML.
+ */
 export function LanguageToggle() {
-  const [locale, setLocale] = useState<Locale>('en');
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLocale(loadLocale());
-  }, []);
+  const { locale, setLocale, t } = useLocale();
   return (
-    <label>
-      <span className="sr-only">{t(locale, 'language')}</span>
-      <select aria-label={t(locale, 'language')} value={locale}
-        onChange={(e) => {
-          const next = e.target.value as Locale;
-          setLocale(next); saveLocale(next);
-          document.documentElement.lang = next === 'si' ? 'si' : 'en';
-        }}>
-        {LOCALES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
-      </select>
-    </label>
+    <div className={styles.toggle} role="group" aria-label={t('language')}>
+      {LOCALES.map((option) => {
+        const active = locale === option.id;
+        return (
+          <button
+            key={option.id}
+            type="button"
+            className={active ? styles.active : styles.option}
+            aria-pressed={active}
+            aria-label={option.id === 'en' ? t('english') : t('sinhala')}
+            lang={option.id}
+            onClick={() => setLocale(option.id)}
+          >
+            {option.short}
+          </button>
+        );
+      })}
+    </div>
   );
 }

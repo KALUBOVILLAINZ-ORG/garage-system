@@ -1,3 +1,5 @@
+'use client';
+
 import type { ReactNode } from 'react';
 import {
   STATUS_FLOW,
@@ -7,8 +9,11 @@ import {
 } from '@/lib/bookings';
 import { formatDate, formatDuration, formatPrice } from '@/lib/format';
 import styles from '@/app/app.module.css';
+import { useLocale } from './locale-provider';
+import { SERVICE_MESSAGE_KEYS, STATUS_MESSAGE_KEYS } from '@/lib/i18n';
 
 export function StatusBadge({ booking }: { booking: Booking }) {
+  const { t } = useLocale();
   const tone =
     booking.status === 'ready' || booking.status === 'completed'
       ? styles.badgeReady
@@ -17,7 +22,7 @@ export function StatusBadge({ booking }: { booking: Booking }) {
         : styles.badgeActive;
   return (
     <span className={`${styles.badge} ${tone}`}>
-      {STATUS_LABELS[booking.status]}
+      {STATUS_MESSAGE_KEYS[booking.status] ? t(STATUS_MESSAGE_KEYS[booking.status]) : STATUS_LABELS[booking.status]}
     </span>
   );
 }
@@ -31,6 +36,7 @@ export function BookingCard({
   showTimeline?: boolean;
   children?: ReactNode;
 }) {
+  const { t } = useLocale();
   const service = serviceById(booking.serviceId);
   const currentIndex = STATUS_FLOW.indexOf(booking.status);
 
@@ -38,7 +44,7 @@ export function BookingCard({
     <article className={styles.card}>
       <div className={styles.bookingHead}>
         <div>
-          <h3 className={styles.cardTitle}>{service?.name ?? booking.serviceId}</h3>
+          <h3 className={styles.cardTitle}>{service && SERVICE_MESSAGE_KEYS[service.id] ? t(SERVICE_MESSAGE_KEYS[service.id].name) : (service?.name ?? booking.serviceId)}</h3>
           <p className={styles.reference}>
             {booking.reference}
             {booking.source === 'seed' ? ' · demo booking' : ''}
@@ -83,7 +89,7 @@ export function BookingCard({
               }
               aria-current={index === currentIndex ? 'step' : undefined}
             >
-              {STATUS_LABELS[status]}
+              {STATUS_MESSAGE_KEYS[status] ? t(STATUS_MESSAGE_KEYS[status]) : STATUS_LABELS[status]}
             </li>
           ))}
         </ol>

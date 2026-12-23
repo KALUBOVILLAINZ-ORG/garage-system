@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { formatPrice } from '@/lib/format';
-import { loadLocale, t, type Locale } from '@/lib/i18n';
+import { useLocale } from '@/components/locale-provider';
 import styles from '../../app.module.css';
 
 type Data = {
@@ -12,10 +12,8 @@ type Data = {
 export function ApproveClient({ token }: { token: string }) {
   const [data, setData] = useState<Data | null>(null);
   const [message, setMessage] = useState('');
-  const [locale, setLocale] = useState<Locale>('en');
+  const { t } = useLocale();
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLocale(loadLocale());
     fetch(`/api/approve/${token}`, { cache: 'no-store' }).then(async (r) => {
       const body = await r.json().catch(() => ({}));
       if (!r.ok) { setMessage(body.error ?? 'Approval link is invalid or expired.'); return; }
@@ -34,12 +32,12 @@ export function ApproveClient({ token }: { token: string }) {
   };
   if (!data) return <p className={styles.lede} role="status">{message || 'Loading estimate…'}</p>;
   return (
-    <section className={styles.invoice} aria-label={t(locale, 'estimate')}>
+    <section className={styles.invoice} aria-label={t('estimate')}>
       <div className={styles.invoiceHead}>
-        <div><strong>{t(locale, 'estimate')} · {data.reference}</strong>
+        <div><strong>{t('estimate')} · {data.reference}</strong>
           <p>{data.vehiclePlate} · {data.approval}</p></div>
         <button type="button" className={`${styles.chip} print-hide`} onClick={() => window.print()}>
-          {t(locale, 'printEstimate')}</button>
+          {t('printEstimate')}</button>
       </div>
       {message ? <p className={styles.demoNote} role="status">{message}</p> : null}
       <table className={styles.invoiceTable}><thead><tr>
@@ -48,15 +46,15 @@ export function ApproveClient({ token }: { token: string }) {
           <tr key={l.id}><td>{l.description}</td><td>{l.quantity}</td>
             <td>{formatPrice(Math.round(l.quantity * l.unitPriceLkr))}</td></tr>))}
         </tbody></table>
-      <p><strong>{t(locale, 'total')}: {formatPrice(data.totals.totalLkr)}</strong> · {t(locale, 'payAtGarage')}</p>
+      <p><strong>{t('total')}: {formatPrice(data.totals.totalLkr)}</strong> · {t('payAtGarage')}</p>
       <ul className={styles.invoiceNotes}><li>{data.demoNote}</li>
         <li>Approving confirms this exact total. Extra work needs a new estimate.</li></ul>
       {data.approval === 'sent' ? (
         <div className={`${styles.actions} print-hide`}>
           <button type="button" className={styles.primary} onClick={() => void decide('approved')}>
-            {t(locale, 'approveEstimate')}</button>
+            {t('approveEstimate')}</button>
           <button type="button" className={styles.danger} onClick={() => void decide('declined')}>
-            {t(locale, 'declineEstimate')}</button>
+            {t('declineEstimate')}</button>
         </div>) : null}
     </section>
   );

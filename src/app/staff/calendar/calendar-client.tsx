@@ -1,14 +1,16 @@
 'use client';
-import Link from 'next/link';import { useMemo, useState } from 'react';
+import Link from 'next/link';import { useEffect, useMemo, useState } from 'react';
 import { STATUS_LABELS } from '@/lib/bookings';import { formatDate, todayIso } from '@/lib/format';
 import { baySchedule, weekDates } from '@/lib/schedule';import { useBookings } from '@/lib/use-bookings';
 import styles from '../../app.module.css';
-export function CalendarClient(){const {bookings}=useBookings();const [date,setDate]=useState(todayIso());
+export function CalendarClient(){const {bookings}=useBookings();const [date,setDate]=useState('');useEffect(()=>{
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDate(todayIso());},[]);
  const rows=useMemo(()=>baySchedule(bookings??[],date),[bookings,date]);
  if(bookings===null)return <p className={styles.lede}>Loading schedule…</p>;
  return(<>
   <div className={styles.chips} role="group" aria-label="Choose day">
-   {weekDates(todayIso()).map(d=><button key={d} type="button" aria-pressed={date===d}
+   {(date?weekDates(date):[]).map(d=><button key={d} type="button" aria-pressed={date===d}
     className={`${styles.chip} ${date===d?styles.chipActive:''}`} onClick={()=>setDate(d)}>{formatDate(d)}</button>)}
   </div>
   <div className={styles.field}><label className={styles.label} htmlFor="schedule-date">Or pick a date</label>
