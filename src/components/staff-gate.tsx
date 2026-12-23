@@ -59,6 +59,10 @@ export function StaffGate({ children }: { children: ReactNode }) {
         {staff?.demo ? ' (demo account — set STAFF_USERNAME / STAFF_PASSWORD_HASH for a real deployment)' : ''}.{' '}
         <Link href="/staff">Queue</Link> · <Link href="/staff/inventory">Inventory</Link> ·{' '}
         <Link href="/staff/settings">Settings</Link> ·{' '}
+        <Link href="/staff/customers">Customers</Link> ·{' '}
+        <Link href="/staff/reports">Reports</Link> ·{' '}
+        <Link href="/staff/outbox">Outbox</Link> ·{' '}
+        <Link href="/staff/setup">Setup</Link> ·{' '}
         <button
           type="button"
           className={styles.chip}

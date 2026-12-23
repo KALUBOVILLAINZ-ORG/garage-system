@@ -10,6 +10,7 @@ import {
   type JobCard,
 } from '@/lib/job-card';
 import { loadSettings } from '@/lib/settings';
+import { deriveCustomers, historyLabel } from '@/lib/customers';
 import { useBookings } from '@/lib/use-bookings';
 import styles from '../app.module.css';
 
@@ -155,6 +156,18 @@ export function PortalClient() {
           </BookingCard>
         </div>
       ) : null}
+
+      <h2 style={{ marginTop: '3rem' }}>Vehicle history</h2>
+      <p className={styles.hint}>Service history grouped by vehicle from bookings in this browser/demo API. Cross-garage vehicle passport sharing is a proposal, not built.</p>
+      <div className={styles.grid}>
+        {deriveCustomers(bookings).flatMap((c) => c.vehicles.map((v) => (
+          <article key={`${c.id}-${v.plate}`} className={styles.card}>
+            <h3 className={styles.cardTitle}>{v.plate}{v.model ? ` · ${v.model}` : ''}</h3>
+            <p className={styles.cardMeta}>{c.name} · {v.bookingCount} visits · last {v.lastVisit}</p>
+            <ul>{v.history.map((b) => <li key={b.id}>{historyLabel(b)} ({b.reference})</li>)}</ul>
+          </article>
+        )))}
+      </div>
 
       <h2 style={{ marginTop: '3rem' }}>Demo bookings in this browser</h2>
       <p className={styles.hint}>
