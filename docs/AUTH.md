@@ -36,13 +36,17 @@ SESSION_SECRET=<at least 32 random characters>
 
 ## What this is NOT yet
 
-No user table, multiple staff accounts, roles/permissions, MFA, password
-reset, session revocation list, or audit logging. Rate limiting is
-per-process memory. Before exposing a real garage deployment:
+Staff user accounts now exist: owner creates per-person accounts at
+`/staff/users` (scrypt hashes, roles owner/manager/receptionist/mechanic
+as a PROPOSAL, server-side permission checks, password change,
+last-owner protection). Demo-memory mode seeds a labelled demo owner;
+PostgreSQL mode uses `staff_users` (migrations 004+005) but is not yet
+verified against a live database. Still missing: MFA, password reset,
+session revocation list. Rate limiting is per-process memory. Before
+exposing a real garage deployment:
 
-1. Staff user table with per-person accounts and roles
-   (owner/manager/receptionist/mechanic) and server-side authorisation
-   per route/action.
+1. Verify PostgreSQL staff_users login live; seed first owner with a
+   hashed password (never plaintext); disable demo login.
 2. Audit log writes for status, estimate, payment and stock changes
    (schema in `db/migrations/002_job_cards_inventory.sql`).
 3. HTTPS reverse proxy, `Secure` cookies, shared rate limiting.

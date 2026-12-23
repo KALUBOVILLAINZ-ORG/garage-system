@@ -185,3 +185,20 @@ garage, real prices, or a production system.
 - PostgreSQL ops repository is row-level where feasible with JSONB
   fallback for orphan demo cards; live PostgreSQL remains unverified
   (see `docs/KNOWN_ISSUES.md` / Issue #1).
+
+
+## Batch 2026-12-23 (dev-shank, autonomous)
+
+- Staff user accounts (`/staff/users`): owner creates users, hashed
+  passwords, role enforcement, password change; demo labelled.
+- Suppliers, purchase orders and GRN receiving in inventory (demo
+  browser store; migration 006 for PostgreSQL).
+- Signed customer estimate approval links (`/approve/[token]`) binding
+  the exact total, plus print/PDF polish.
+- Sinhala/English i18n foundation for key strings (language toggle in
+  nav; native-speaker review still needed).
+- Report/bookings CSV downloads, deep backup import validation
+  (`POST /api/import`, validate-only), and `npm run test:e2e` HTTP
+  checks against a running demo server.
+- Tests 46/46 at this batch; see `docs/KNOWN_ISSUES.md` / Issue #1
+  for failed/unverified items. Main untouched; no merge.

@@ -46,12 +46,13 @@ sync in both directions.
   with ops_documents JSONB fallback for orphan demo job cards.
   Live PostgreSQL verification remains open — code is unverified
   against a real database.
-- [ ] Staff auth is scaffolding: single env-configured account with a
-  role (STAFF_ROLE; owner/manager/receptionist/mechanic PROPOSAL,
-  denied-case tests), audit writes for login/booking/ops/invoice/export.
-  No staff_users login flow yet (table in migration 004), no MFA or
-  password reset. See `docs/AUTH.md`. Demo account is off in
-  production unless `ALLOW_DEMO_STAFF_LOGIN=1`.
+- [ ] Staff user accounts exist (2026-12-23): owner creates users at
+  `/staff/users`, scrypt-hashed passwords, role enforcement
+  (owner/manager/receptionist/mechanic PROPOSAL), password change,
+  last-owner protection, demo-memory seeded owner labelled;
+  PostgreSQL `staff_users` mode implemented (migrations 004+005) but
+  live PG unverified. Still no MFA, password reset or session
+  revocation. See `docs/AUTH.md`.
 - [ ] Invoice numbering + tax-invoice layout preview exist; a document
   is a tax invoice only with TAX_REGISTERED=1, configured rate and
   non-demo preset. Accountant/legal validation still required.
@@ -71,7 +72,7 @@ sync in both directions.
 
 ## Verified (evidence recorded)
 
-- [x] Tests 39/39, lint clean, typecheck clean, production build passes
+- [x] Tests 46/46, lint clean, typecheck clean, production build passes
   with routes `/`, `/services`, `/book`, `/portal`, `/staff`,
   `/staff/login`, `/staff/settings`, `/staff/inventory`,
   `/staff/[id]`, API auth/bookings/track/health, manifest, offline.
@@ -79,6 +80,17 @@ sync in both directions.
   denied in production without opt-in; with opt-in, login + session +
   authorised list/advance work; customer track reference+phone works,
   wrong phone = 404; security headers present; unknown route = 404.
+- [x] HTTP 2026-12-23 batch: staff user create/login, mechanic denied
+  staff.manage (403), password change, signed approval link
+  approve (200) + repeat decision denied (409), reports/bookings CSV,
+  backup export + import-validate rejection; `npm run test:e2e`
+  script passes against production server (demo mode).
+- [ ] Suppliers/PO/GRN, Sinhala/English i18n foundation, CSV exports
+  and backup import validation are demo/foundation depth: purchasing
+  is browser-store, i18n covers key strings only and Sinhala copy
+  needs native-speaker review, import is validate-only (restore not
+  applied). Estimate approval link is server-verified in demo-memory;
+  live PostgreSQL approval recording unverified.
 - [x] No runtime Google Fonts requests: zero
   `fonts.googleapis.com`/`fonts.gstatic.com` references in source and
   built output (free fonts self-hosted at build time).
