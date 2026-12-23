@@ -73,7 +73,7 @@ export function BookingForm() {
     const apiBooking = await createBookingViaApiClient({ ...input });
     const booking = apiBooking ?? createBooking(input, existing);
     setApiNote(apiBooking
-      ? 'Saved through the booking API and mirrored in this browser for the portal demo.'
+      ? 'Saved through the booking API and mirrored in this browser for staff demo sync.'
       : 'Booking API unavailable, so this demo booking was saved in this browser only.');
     update([booking, ...existing.filter((b) => b.id !== booking.id && b.reference !== booking.reference)]);
     setSubmitting(false);
@@ -95,7 +95,7 @@ export function BookingForm() {
           {apiNote ? <p className={styles.hint}>{apiNote}</p> : null}
         </div>
         <div className={styles.actions}>
-          <Link href="/portal" className={styles.primary}>
+          <Link href={`/portal?reference=${encodeURIComponent(confirmed.reference)}`} className={styles.primary}>
             Track it in the portal
           </Link>
           <Link href="/staff" className={styles.secondary}>

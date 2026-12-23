@@ -1,3 +1,4 @@
+import { verifiedVehicleHistory } from '@/lib/bookings';
 import { phoneMatches } from '@/server/auth';
 import { ApiError } from '@/server/booking-service';
 import { getBookingsRepository } from '@/server/bookings-repository';
@@ -25,10 +26,12 @@ export async function POST(request: Request) {
     }
     const repo = getBookingsRepository();
     const booking = await repo.get(reference);
-    if (!booking || booking.reference !== reference || !phoneMatches(booking.phone, phone)) {
+    if (!booking || booking.source === 'seed' || booking.reference !== reference || !phoneMatches(booking.phone, phone)) {
       throw new ApiError(404, 'No booking matches that reference and phone.');
     }
-    return Response.json({ dataMode: repo.mode, booking });
+    const all = await repo.list({});
+    const history = verifiedVehicleHistory(all.filter((b) => b.source !== 'seed'), booking);
+    return Response.json({ dataMode: repo.mode, booking, history });
   } catch (error) {
     return errorResponse(error);
   }

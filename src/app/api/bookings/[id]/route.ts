@@ -20,7 +20,7 @@ export async function GET(
     if (!booking) throw new ApiError(404, 'Booking not found.');
     const staff = staffFromRequest(request);
     const phone = new URL(request.url).searchParams.get('phone') ?? '';
-    if (!staff && !phoneMatches(booking.phone, phone)) {
+    if (!staff && (booking.source === 'seed' || !phoneMatches(booking.phone, phone))) {
       throw new ApiError(404, 'Booking not found.');
     }
     return Response.json({ dataMode: repo.mode, booking });
@@ -53,7 +53,7 @@ export async function PATCH(
     } else if (action === 'cancel' && !staff) {
       const booking = await repo.get(decodeURIComponent(id));
       const phone = typeof body.phone === 'string' ? body.phone : '';
-      if (!booking || !phoneMatches(booking.phone, phone)) {
+      if (!booking || booking.source === 'seed' || !phoneMatches(booking.phone, phone)) {
         throw new ApiError(404, 'Booking not found.');
       }
     }

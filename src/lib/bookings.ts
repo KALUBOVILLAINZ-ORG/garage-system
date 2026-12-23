@@ -213,6 +213,30 @@ export function cancelBooking(booking: Booking): Booking {
     : booking;
 }
 
+/** Normalise a phone for comparison (+94 / 0 prefixes treated alike). */
+export function normalisePhone(value: string): string {
+  return value.replace(/\D/g, '').replace(/^94/, '0');
+}
+
+/**
+ * Privacy boundary for the customer portal: given a booking already
+ * verified by reference + phone, return only other bookings for the
+ * same phone AND same vehicle plate. Nothing else may be shown to a
+ * customer who has no account.
+ */
+export function verifiedVehicleHistory(
+  bookings: Booking[],
+  verified: Booking,
+): Booking[] {
+  const phone = normalisePhone(verified.phone);
+  const plate = verified.vehiclePlate.trim().toUpperCase();
+  return bookings
+    .filter((b) => b.id !== verified.id
+      && normalisePhone(b.phone) === phone
+      && b.vehiclePlate.trim().toUpperCase() === plate)
+    .sort((a, b) => `${b.date}${b.timeSlot}`.localeCompare(`${a.date}${a.timeSlot}`));
+}
+
 /** Demo seed bookings, dated relative to today so the demo never looks stale. */
 export function seedBookings(today: string, tomorrow: string): Booking[] {
   const base = {

@@ -9,6 +9,7 @@ import {
   nextStatus,
   seedBookings,
   validateBooking,
+  verifiedVehicleHistory,
   type BookingInput,
 } from './bookings.ts';
 
@@ -113,4 +114,15 @@ test('seed bookings cover portal and staff states', () => {
   assert.ok(seeds.every((b) => b.source === 'seed'));
   assert.ok(seeds.some((b) => b.status === 'in-progress'));
   assert.ok(seeds.some((b) => b.status === 'ready'));
+});
+
+test('portal history only includes same phone and same plate', () => {
+  const seeds = seedBookings(TODAY, TOMORROW);
+  const verified = { ...seeds[0], id: 'mine', phone: '+94 77 123 4567' };
+  const mineOlder = { ...seeds[0], id: 'mine-older', phone: '0771234567' };
+  const otherPlate = { ...seeds[0], id: 'other-plate', phone: '077 123 4567', vehiclePlate: 'WP-KX-9214' };
+  const otherPhone = { ...seeds[0], id: 'other-phone', phone: '077 999 9999' };
+  const history = verifiedVehicleHistory(
+    [verified, mineOlder, otherPlate, otherPhone, ...seeds], verified);
+  assert.deepEqual(history.map((b) => b.id), ['mine-older']);
 });
