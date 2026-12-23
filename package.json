@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/bookings.test.ts src/lib/estimate.test.ts src/lib/job-card.test.ts src/lib/ops.test.ts src/server/booking-service.test.ts src/server/auth.test.ts src/server/ops-repository.test.ts",
+    "test": "node --test src/lib/bookings.test.ts src/lib/estimate.test.ts src/lib/job-card.test.ts src/lib/ops.test.ts src/server/booking-service.test.ts src/server/auth.test.ts src/server/ops-repository.test.ts src/lib/ops2.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
