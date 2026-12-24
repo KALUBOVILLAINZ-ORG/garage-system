@@ -3,18 +3,24 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { garage } from '@/config/garage';
+import type { MessageKey } from '@/lib/i18n';
 import styles from './app-nav.module.css';
+import { LanguageToggle } from './language-toggle';
+import { useLocale } from './locale-provider';
 
-const items = [
-  { href: '/', label: 'Home' },
-  { href: '/services', label: 'Services' },
-  { href: '/book', label: 'Book' },
-  { href: '/portal', label: 'Portal' },
-  { href: '/staff', label: 'Staff' },
+const items: { href: string; labelKey: MessageKey }[] = [
+  { href: '/', labelKey: 'home' },
+  { href: '/services', labelKey: 'services' },
+  { href: '/book', labelKey: 'book' },
+  { href: '/portal', labelKey: 'portal' },
+  { href: '/staff', labelKey: 'staff' },
 ];
 
 export function AppNav() {
   const pathname = usePathname();
+  // First render is the default locale (matches server HTML); the
+  // stored locale applies after mount via LocaleProvider.
+  const { t } = useLocale();
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);
@@ -33,13 +39,16 @@ export function AppNav() {
               className={isActive(item.href) ? styles.activeLink : styles.link}
               aria-current={isActive(item.href) ? 'page' : undefined}
             >
-              {item.label}
+              {t(item.labelKey)}
             </Link>
           ))}
         </nav>
-        <Link href="/book" className={styles.bookButton}>
-          Book a service
-        </Link>
+        <div className={styles.headerActions}>
+          <LanguageToggle />
+          <Link href="/book" className={styles.bookButton}>
+            {t('bookService')}
+          </Link>
+        </div>
       </header>
 
       <nav className={styles.bottomNav} aria-label="Primary mobile">
@@ -50,7 +59,7 @@ export function AppNav() {
             className={isActive(item.href) ? styles.activeTab : styles.tab}
             aria-current={isActive(item.href) ? 'page' : undefined}
           >
-            {item.label}
+            {t(item.labelKey)}
           </Link>
         ))}
       </nav>

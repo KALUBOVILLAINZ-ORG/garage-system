@@ -6,23 +6,28 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test src/lib/bookings.test.ts src/lib/estimate.test.ts src/lib/job-card.test.ts src/lib/ops.test.ts src/server/booking-service.test.ts src/server/auth.test.ts src/server/ops-repository.test.ts src/lib/ops2.test.ts src/server/staff-users.test.ts src/lib/batch2.test.ts src/lib/privacy.test.ts src/lib/i18n.test.ts src/lib/privacy-agreements.test.ts src/server/security.test.ts",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node scripts/e2e-http.mjs"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.24",
     "@astryxdesign/theme-neutral": "0.7.24",
     "@stylexjs/stylex": "0.19.2",
-    "next": "16.5.1",
+    "next": "16.5.3",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@astryxdesign/cli": "0.7.24",
     "@types/node": "^20",
+    "@types/pg": "8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.1",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
     "typescript": "^5"
   }
 }
