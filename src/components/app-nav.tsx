@@ -13,7 +13,6 @@ const items: { href: string; labelKey: MessageKey }[] = [
   { href: '/services', labelKey: 'services' },
   { href: '/book', labelKey: 'book' },
   { href: '/portal', labelKey: 'portal' },
-  { href: '/staff', labelKey: 'staff' },
 ];
 
 export function AppNav() {

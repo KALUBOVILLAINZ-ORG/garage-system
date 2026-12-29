@@ -25,6 +25,12 @@ export type GarageConfig = {
     closedWeekdays: number[];
   };
   services: GarageService[];
+  support: {
+    email: string;
+    phone: string;
+    whatsapp: string;
+    hours: string;
+  };
   privacy: {
     /** Data controller identity shown in the privacy notice. */
     controllerName: string;
@@ -37,12 +43,12 @@ export type GarageConfig = {
 };
 
 export const garage = {
-  name: 'Apex Auto Care',
-  tagline: 'Precision care for every drive.',
+  name: 'Kalubovillainz',
+  tagline: 'Garage care, handled with precision.',
   phone: '+94 77 123 4567',
   address: 'Colombo, Sri Lanka',
   currency: 'LKR',
-  brandColor: '#e10600',
+  brandColor: '#b44a3c',
   openingHours: 'Mon–Sat, 8:00 AM – 6:00 PM',
   isDemo: true,
   // Demo default: no tax invented. A real garage sets its registered
@@ -53,8 +59,15 @@ export const garage = {
     capacityPerSlot: 2,
     closedWeekdays: [0],
   },
+  support: {
+    // Demo placeholders — configure real support channels before launch.
+    email: 'support@example.invalid',
+    phone: '+94 77 123 4567',
+    whatsapp: '+94 77 123 4567',
+    hours: 'Mon–Sat, 8:00 AM – 6:00 PM',
+  },
   privacy: {
-    controllerName: 'Apex Auto Care (demo preset — replace with the legal entity name)',
+    controllerName: 'Kalubovillainz (demo — replace with the legal entity name)',
     controllerAddress: 'Colombo, Sri Lanka',
     dpoName: 'Privacy contact (configure DPO_NAME before launch)',
     dpoEmail: 'privacy@example.invalid',

@@ -42,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {' · '}
             <Link href="/portal">Customer Portal</Link>
             {' · '}
-            <Link href="/staff">Staff Portal</Link>
+            <Link href="/support">Support</Link>
           </footer>
         </Providers>
       </body>

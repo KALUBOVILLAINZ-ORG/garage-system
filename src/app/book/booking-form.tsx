@@ -115,8 +115,8 @@ export function BookingForm() {
           <Link href={`/portal?reference=${encodeURIComponent(confirmed.reference)}`} className={styles.primary}>
             {t('trackInPortal')}
           </Link>
-          <Link href="/staff" className={styles.secondary}>
-            {t('staff')}
+          <Link href="/support" className={styles.secondary}>
+            {t('support')}
           </Link>
           <button
             type="button"

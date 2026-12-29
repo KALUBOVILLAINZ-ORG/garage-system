@@ -16,12 +16,15 @@ body {
 }
 
 :root {
-  --bg: #0a0a0a;
-  --surface: #131313;
-  --text: #f5f5f2;
-  --muted: rgba(245, 245, 242, 0.62);
-  --line: rgba(245, 245, 242, 0.14);
-  --brand: #e10600;
+  --bg: #171512;
+  --surface: #211e1a;
+  --surface-2: #29241f;
+  --text: #ece7dd;
+  --muted: rgba(236, 231, 221, 0.74);
+  --line: rgba(236, 231, 221, 0.16);
+  --brand: #b44a3c;
+  --brand-soft: #e08a7a;
+  --focus: #e8a090;
 }
 
 html {
@@ -38,7 +41,7 @@ body {
 
 ::selection {
   background: var(--brand);
-  color: #fff;
+  color: #fff7ed;
 }
 .skip-link {
   position: fixed;
@@ -59,7 +62,7 @@ body {
 
 a:focus-visible,
 button:focus-visible {
-  outline: 3px solid var(--brand);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 

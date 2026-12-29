@@ -9,13 +9,13 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.9rem 1.25rem;
-  background: rgba(10, 10, 10, 0.82);
+  background: rgba(23, 21, 18, 0.82);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .logo {
-  color: #fff;
+  color: #fff7ed;
   font-weight: 800;
   letter-spacing: -0.02em;
   text-decoration: none;
@@ -34,8 +34,8 @@
 }
 
 .bookButton {
-  background: #e10600;
-  color: #fff;
+  background: #b44a3c;
+  color: #fff7ed;
   padding: 0.6rem 1rem;
   border-radius: 999px;
   font-weight: 700;
@@ -50,7 +50,7 @@
   bottom: 0;
   z-index: 50;
   display: flex;
-  background: rgba(10, 10, 10, 0.92);
+  background: rgba(23, 21, 18, 0.92);
   backdrop-filter: blur(14px);
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   padding-bottom: env(safe-area-inset-bottom);
@@ -73,8 +73,8 @@
 }
 
 .activeTab {
-  color: #fff;
-  box-shadow: inset 0 2px 0 #e10600;
+  color: #fff7ed;
+  box-shadow: inset 0 2px 0 #b44a3c;
 }
 
 @media (min-width: 1024px) {
@@ -93,12 +93,12 @@
   }
 
   .link:hover {
-    color: #fff;
+    color: #fff7ed;
   }
 
   .activeLink {
-    color: #fff;
-    box-shadow: inset 0 -2px 0 #e10600;
+    color: #fff7ed;
+    box-shadow: inset 0 -2px 0 #b44a3c;
   }
 
   .bottomNav {

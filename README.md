@@ -83,7 +83,7 @@ card form and no fake payment flow.
   Server mode is demo-memory without `DATABASE_URL`; PostgreSQL mode
   stores them via `ops_documents` JSONB (migration 003) as a bridge to
   the normalized schema in migration 002. Live PostgreSQL unverified.
-- The shipped preset "Apex Auto Care" is fictional (`isDemo: true` in
+- The shipped demo brand "Kalubovillainz" (company brand, demo preset) (`isDemo: true` in
   `src/config/garage.ts`). Prices/estimates are guide demo values, not a
   real garage, tax invoice or quote.
 
@@ -219,3 +219,16 @@ with expanded Sinhala translations (native-speaker review pending).
 See `docs/PRIVACY.md` and `docs/SECURITY.md`.
 Legal review by a qualified Sri Lankan lawyer is required before a
 real deployment — this is not legal advice.
+
+## Support and staff sign-in
+
+- Issues are reported through support channels: the `/support` page
+  (form queued to the staff support inbox at `/staff/support`) plus
+  configured phone/WhatsApp/email in `src/config/garage.ts`
+  (`support` block — demo placeholders until real contacts are set).
+- Staff sign in at `/login` with email or username + password
+  (`/staff/login` redirects there). There is no staff tab/link in the
+  commercial site; `/staff` remains the Staff Portal path after login.
+- Demo brand is Kalubovillainz (`isDemo: true`); palette is warm
+  charcoal/cream/muted terracotta with AA-checked contrast tokens in
+  `src/app/globals.css`.

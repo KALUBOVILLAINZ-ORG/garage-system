@@ -23,14 +23,14 @@
   cursor: pointer;
   transition: background 160ms ease, color 160ms ease;
 }
-.option:hover { color: #fff; }
+.option:hover { color: #fff7ed; }
 .active {
-  background: #f5f5f2;
-  color: #0a0a0a;
+  background: #ece7dd;
+  color: #171512;
 }
 .option:focus-visible,
 .active:focus-visible {
-  outline: 2px solid #e10600;
+  outline: 2px solid var(--focus, #e8a090);
   outline-offset: 2px;
 }
 @media (max-width: 640px) {

@@ -5,7 +5,7 @@
   justify-content: flex-end;
   padding: 2rem 1.25rem 3rem;
   background:
-    radial-gradient(60rem 30rem at 80% -10%, rgba(225, 6, 0, 0.22), transparent 60%),
+    radial-gradient(60rem 30rem at 80% -10%, rgba(180, 74, 60, 0.22), transparent 60%),
     var(--bg);
 }
 
@@ -57,7 +57,7 @@
 
 .primary {
   background: var(--brand);
-  color: #fff;
+  color: #fff7ed;
 }
 
 .secondary {
@@ -129,7 +129,7 @@
 
 .serviceRow:hover {
   padding-left: 0.75rem;
-  background: linear-gradient(90deg, rgba(225, 6, 0, 0.08), transparent 60%);
+  background: linear-gradient(90deg, rgba(180, 74, 60, 0.08), transparent 60%);
 }
 
 .serviceNumber {
