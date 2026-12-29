@@ -150,9 +150,9 @@ export function BookingForm() {
       {consultationService ? (
         <p className={styles.demoNote} role="note">
           {consultationService.name} is quoted after inspection, so it cannot
-          be booked online yet. Call{' '}
-          <a href={`tel:${garage.phone.replace(/\s/g, '')}`}>{garage.phone}</a>{' '}
-          to arrange a consultation, or choose another service below.
+          be booked online yet. Contact {garage.phoneDisplay} (coming soon)
+          through <a href="/support">support</a> to arrange a consultation,
+          or choose another service below.
         </p>
       ) : null}
 
@@ -204,7 +204,7 @@ export function BookingForm() {
             className={styles.input}
             type="tel"
             autoComplete="tel"
-            placeholder="077 123 4567"
+            placeholder="077 *** ****"
             value={input.phone}
             onChange={set('phone')}
             aria-invalid={Boolean(errors.phone)}

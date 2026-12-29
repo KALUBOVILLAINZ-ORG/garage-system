@@ -38,10 +38,10 @@ export function SupportClient() {
         body: JSON.stringify({ category, description, contact, reference, consent }),
       });
       const data = await res.json().catch(() => ({})) as { id?: string; error?: string };
-      if (!res.ok || !data.id) { setError(data.error ?? 'Could not send. Please try again or contact us by phone.'); return; }
+      if (!res.ok || !data.id) { setError(data.error ?? 'Could not send. Please try again or use the support form.'); return; }
       setSentId(data.id);
     } catch {
-      setError('Support service unavailable. Please contact us by phone or WhatsApp below.');
+      setError('Support service unavailable. Please use the support form or WhatsApp below.');
     } finally { setBusy(false); }
   };
 
@@ -54,12 +54,16 @@ export function SupportClient() {
           Hours: {garage.support.hours}
         </p>
         <div className={styles.actions}>
-          <a className={styles.secondary} href={`tel:${garage.support.phone.replace(/\s/g, '')}`}>
-            {t('call')} {garage.support.phone}
-          </a>
-          <a className={styles.secondary} href={`https://wa.me/${garage.support.whatsapp.replace(/[^0-9]/g, '')}`} rel="noreferrer">
-            WhatsApp {garage.support.whatsapp}
-          </a>
+          {garage.support.phoneHref ? (
+            <a className={styles.secondary} href={garage.support.phoneHref}>{t('call')} {garage.support.phoneDisplay}</a>
+          ) : (
+            <span className={styles.secondary} aria-disabled="true">{t('call')} {garage.support.phoneDisplay} · coming soon</span>
+          )}
+          {garage.support.whatsappHref ? (
+            <a className={styles.secondary} href={garage.support.whatsappHref} rel="noreferrer">WhatsApp {garage.support.phoneDisplay}</a>
+          ) : (
+            <span className={styles.secondary} aria-disabled="true">WhatsApp {garage.support.phoneDisplay} · coming soon</span>
+          )}
           <a className={styles.secondary} href={`mailto:${garage.support.email}`}>{garage.support.email}</a>
         </div>
       </section>

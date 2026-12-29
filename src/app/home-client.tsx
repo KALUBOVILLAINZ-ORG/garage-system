@@ -7,6 +7,7 @@ import { formatDuration, formatPrice } from '@/lib/format';
 import styles from './home.module.css';
 import { useLocale } from '@/components/locale-provider';
 import { SERVICE_MESSAGE_KEYS } from '@/lib/i18n';
+import { AutoLineArt } from '@/components/auto-line-art';
 
 
 
@@ -17,6 +18,7 @@ export function HomeClient() {
   return (
     <main id="main-content">
       <section className={styles.hero}>
+        <AutoLineArt />
         <Reveal>
           <p className={styles.eyebrow}>{garage.name} — Colombo</p>
           <h1 className={styles.title}>
@@ -45,7 +47,7 @@ export function HomeClient() {
         <Reveal delay={360}>
           <div className={styles.meta}>
             <span>{garage.openingHours}</span>
-            <span>{garage.phone}</span>
+            <span>{garage.phoneDisplay}</span>
             <span>{garage.address}</span>
           </div>
         </Reveal>
@@ -125,13 +127,15 @@ export function HomeClient() {
         <Reveal delay={120}>
           <div className={styles.actions}>
             <Link href="/book" className={styles.primary}>{t('bookService')}</Link>
-            <a href={`tel:${garage.phone.replace(/\s/g, '')}`} className={styles.secondary}>
-              {t('call')} {garage.phone}
-            </a>
+            {garage.phoneHref ? (
+              <a href={garage.phoneHref} className={styles.secondary}>{t('call')} {garage.phoneDisplay}</a>
+            ) : (
+              <span className={styles.secondary} aria-disabled="true">{t('call')} {garage.phoneDisplay} · coming soon</span>
+            )}
           </div>
         </Reveal>
         <div className={styles.footerMeta}>
-          <span>© {new Date().getFullYear()} {garage.name}</span>
+          <span>© {new Date().getFullYear()} {garage.companyName} · {garage.name}</span>
           <span>{garage.address}</span>
           <span>{garage.openingHours}</span>
           {garage.isDemo ? <span>{t('demoPreset')}</span> : null}

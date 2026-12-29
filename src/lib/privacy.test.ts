@@ -73,3 +73,13 @@ test('failure lockout backs off and clears on success', () => {
   recordSuccess(key);
   assert.equal(lockoutStatus(key).locked, false);
 });
+
+test('public contact is masked and header brand is KV Auto Care', () => {
+  assert.equal(garage.name, 'KV Auto Care');
+  assert.equal(garage.companyName, 'Kalubovillainz');
+  assert.equal(garage.phoneDisplay, '+94*********');
+  assert.equal(garage.phoneHref, null);
+  assert.equal(garage.support.phoneHref, null);
+  assert.equal(garage.support.whatsappHref, null);
+  assert.ok(!JSON.stringify(garage).includes('77 123 4567'));
+});

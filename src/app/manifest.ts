@@ -10,7 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: 'standalone',
     scope: '/',
     categories: ['business', 'productivity'],
-    background_color: '#171512',
+    background_color: '#101722',
     theme_color: garage.brandColor,
     icons: [
       {

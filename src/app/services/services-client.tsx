@@ -47,13 +47,10 @@ export function ServicesClient() {
                   {t('bookThisService')}
                 </Link>
               ) : (
-                <a
-                  href={`tel:${garage.phone.replace(/\s/g, '')}`}
-                  className={styles.secondary}
-                  aria-label={`${t('callConsultation')} — ${sName(service.id, service.name)}`}
-                >
-                  {t('callConsultation')}
-                </a>
+                <Link href="/support" className={styles.secondary}
+                  aria-label={`${t('callConsultation')} — ${sName(service.id, service.name)}`}>
+                  {t('callConsultation')} · {garage.phoneDisplay}
+                </Link>
               )}
             </div>
           </article>

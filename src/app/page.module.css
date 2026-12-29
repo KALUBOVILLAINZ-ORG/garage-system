@@ -1,13 +1,13 @@
 .page {
-  --background: #ece7dd;
-  --foreground: #fff7ed;
+  --background: #e8eef6;
+  --foreground: #f2f7fc;
 
   --text-primary: #000;
   --text-secondary: #666;
 
   --button-primary-hover: #383838;
-  --button-secondary-hover: #e3ddd0;
-  --button-secondary-border: #ddd6c8;
+  --button-secondary-hover: #d7e3f0;
+  --button-secondary-border: #c9d8ea;
 
   display: flex;
   flex: 1;
@@ -132,12 +132,12 @@ a.secondary {
     --background: #000;
     --foreground: #000;
 
-    --text-primary: #ddd6c8;
+    --text-primary: #c9d8ea;
     --text-secondary: #999;
 
     --button-primary-hover: #ccc;
-    --button-secondary-hover: #211e1a;
-    --button-secondary-border: #211e1a;
+    --button-secondary-hover: #182233;
+    --button-secondary-border: #182233;
   }
 }
 

@@ -159,10 +159,10 @@ sync in both directions.
   built output (free fonts self-hosted at build time).
 
 - [ ] **Support channels are demo placeholders** (`support@example.invalid`,
-  demo phone/WhatsApp in `src/config/garage.ts`). Configure real support
+  masked +94********* phone, call/WhatsApp coming soon in `src/config/garage.ts`). Configure real support
   email/phone/WhatsApp and response-time expectations before launch.
   Support inbox at `/staff/support`; migration 010 adds the table.
 - [ ] **Softer palette needs a visual check** on desktop + phone
-  (warm charcoal/cream/muted terracotta, AA-checked tokens). Confirm
+  (bluish slate/ice/steel-blue + automobile line-art background, AA-checked tokens). Confirm
   it reads premium and is easier on the eyes; Sinhala support/login
   strings need native-speaker review like the rest.

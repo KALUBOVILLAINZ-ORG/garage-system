@@ -201,7 +201,7 @@ export function PortalClient() {
               {t('phone')}
             </label>
             <input id="track-phone" className={styles.input} type="tel"
-              placeholder="077 123 4567" autoComplete="tel"
+              placeholder="077 *** ****" autoComplete="tel"
               value={phone} onChange={(e) => setPhone(e.target.value)}
               required aria-invalid={Boolean(error)}
               aria-describedby={error ? 'track-error' : undefined} />

@@ -9,8 +9,14 @@ export type GarageService = {
 
 export type GarageConfig = {
   name: string;
+  /** Company behind the demo brand, shown in footer/privacy. */
+  companyName: string;
   tagline: string;
+  /** Masked public display until a real number is configured. */
   phone: string;
+  phoneDisplay: string;
+  /** tel: href only when a real number exists; null while masked. */
+  phoneHref: string | null;
   address: string;
   currency: string;
   brandColor: string;
@@ -27,8 +33,9 @@ export type GarageConfig = {
   services: GarageService[];
   support: {
     email: string;
-    phone: string;
-    whatsapp: string;
+    phoneDisplay: string;
+    phoneHref: string | null;
+    whatsappHref: string | null;
     hours: string;
   };
   privacy: {
@@ -43,12 +50,15 @@ export type GarageConfig = {
 };
 
 export const garage = {
-  name: 'Kalubovillainz',
+  name: 'KV Auto Care',
+  companyName: 'Kalubovillainz',
   tagline: 'Garage care, handled with precision.',
-  phone: '+94 77 123 4567',
+  phone: '+94*********',
+  phoneDisplay: '+94*********',
+  phoneHref: null,
   address: 'Colombo, Sri Lanka',
   currency: 'LKR',
-  brandColor: '#b44a3c',
+  brandColor: '#3d6f9e',
   openingHours: 'Mon–Sat, 8:00 AM – 6:00 PM',
   isDemo: true,
   // Demo default: no tax invented. A real garage sets its registered
@@ -62,8 +72,9 @@ export const garage = {
   support: {
     // Demo placeholders — configure real support channels before launch.
     email: 'support@example.invalid',
-    phone: '+94 77 123 4567',
-    whatsapp: '+94 77 123 4567',
+    phoneDisplay: '+94*********',
+    phoneHref: null,
+    whatsappHref: null,
     hours: 'Mon–Sat, 8:00 AM – 6:00 PM',
   },
   privacy: {
@@ -71,7 +82,7 @@ export const garage = {
     controllerAddress: 'Colombo, Sri Lanka',
     dpoName: 'Privacy contact (configure DPO_NAME before launch)',
     dpoEmail: 'privacy@example.invalid',
-    dpoPhone: '+94 77 123 4567',
+    dpoPhone: '+94*********',
   },
   services: [
     {
@@ -109,7 +120,7 @@ export const garage = {
     {
       id: 'tow-services',
       name: 'Tow Services',
-      description: 'Breakdown towing within the city — call to confirm availability.',
+      description: 'Breakdown towing within the city — availability confirmed through support.',
       priceLkr: 9500,
       durationMinutes: 60,
       bookableOnline: true,

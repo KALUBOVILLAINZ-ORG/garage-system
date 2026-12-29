@@ -1,16 +1,18 @@
 .hero {
+  position: relative;
+  overflow: hidden;
   min-height: calc(100dvh - 64px);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   padding: 2rem 1.25rem 3rem;
   background:
-    radial-gradient(60rem 30rem at 80% -10%, rgba(180, 74, 60, 0.22), transparent 60%),
+    radial-gradient(60rem 30rem at 80% -10%, rgba(79, 131, 184, 0.22), transparent 60%),
     var(--bg);
 }
 
 .eyebrow {
-  color: var(--brand);
+  color: var(--brand-soft);
   font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;
@@ -57,7 +59,7 @@
 
 .primary {
   background: var(--brand);
-  color: #fff7ed;
+  color: #f2f7fc;
 }
 
 .secondary {
@@ -129,7 +131,7 @@
 
 .serviceRow:hover {
   padding-left: 0.75rem;
-  background: linear-gradient(90deg, rgba(180, 74, 60, 0.08), transparent 60%);
+  background: linear-gradient(90deg, rgba(79, 131, 184, 0.08), transparent 60%);
 }
 
 .serviceNumber {
@@ -260,3 +262,4 @@
 @media (min-width: 1024px) {
   .stats { grid-template-columns: repeat(4, 1fr); }
 }
+.hero > *:not(svg) { position: relative; z-index: 1; }

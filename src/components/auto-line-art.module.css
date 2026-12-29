@@ -1,0 +1,12 @@
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--brand-soft);
+  opacity: 0.13;
+  pointer-events: none;
+  z-index: 0;
+}
+@media (max-width: 640px) { .art { opacity: 0.09; } }
+@media (prefers-reduced-motion: reduce) { .art { animation: none; } }

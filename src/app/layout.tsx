@@ -38,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <AppNav />
           {children}
           <footer style={{ padding: '24px', textAlign: 'center', fontSize: '0.85rem' }}>
-            <Link href="/privacy">Privacy notice</Link>
+            <span>{garage.companyName} · {garage.name}</span>{' · '}<Link href="/privacy">Privacy notice</Link>
             {' · '}
             <Link href="/portal">Customer Portal</Link>
             {' · '}

@@ -83,7 +83,7 @@ card form and no fake payment flow.
   Server mode is demo-memory without `DATABASE_URL`; PostgreSQL mode
   stores them via `ops_documents` JSONB (migration 003) as a bridge to
   the normalized schema in migration 002. Live PostgreSQL unverified.
-- The shipped demo brand "Kalubovillainz" (company brand, demo preset) (`isDemo: true` in
+- The shipped demo brand is "KV Auto Care" by Kalubovillainz (demo preset) (`isDemo: true` in
   `src/config/garage.ts`). Prices/estimates are guide demo values, not a
   real garage, tax invoice or quote.
 
@@ -225,10 +225,10 @@ real deployment — this is not legal advice.
 - Issues are reported through support channels: the `/support` page
   (form queued to the staff support inbox at `/staff/support`) plus
   configured phone/WhatsApp/email in `src/config/garage.ts`
-  (`support` block — demo placeholders until real contacts are set).
+  (`support` block — phone shown masked as +94********* with call/WhatsApp coming soon until a real number is set).
 - Staff sign in at `/login` with email or username + password
   (`/staff/login` redirects there). There is no staff tab/link in the
   commercial site; `/staff` remains the Staff Portal path after login.
-- Demo brand is Kalubovillainz (`isDemo: true`); palette is warm
-  charcoal/cream/muted terracotta with AA-checked contrast tokens in
+- Demo brand is KV Auto Care by Kalubovillainz (`isDemo: true`); palette is
+  soft bluish slate/ice/steel-blue with AA-checked contrast tokens in
   `src/app/globals.css`.
