@@ -8,7 +8,7 @@ import { BrandLoader } from '@/components/brand-loader';
 import { SmokeTrailLazy } from '@/components/smoke-trail-lazy';
 import { ServiceWorker } from '@/components/service-worker';
 import { garage } from '@/config/garage';
-import Link from "next/link";
+import { SiteFooter } from '@/components/site-footer';
 
 // Free Google Fonts, downloaded at build time and self-hosted by Next.js:
 // visitors' browsers never contact Google and no login is involved.
@@ -43,15 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SmokeTrailLazy />
           <AppNav />
           {children}
-          <footer style={{ padding: '24px', textAlign: 'center', fontSize: '0.85rem' }}>
-            <span>{garage.companyName} · {garage.name}</span>{' · '}<Link href="/privacy">Privacy notice</Link>
-            {' · '}
-            <Link href="/portal">Customer Portal</Link>
-            {' · '}
-            <Link href="/support">Support</Link>
-            {' · '}
-            <Link href="/credits">Credits</Link>
-          </footer>
+          <SiteFooter />
         </Providers>
       </body>
     </html>

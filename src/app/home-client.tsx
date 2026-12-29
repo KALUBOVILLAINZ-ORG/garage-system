@@ -140,12 +140,6 @@ export function HomeClient() {
             )}
           </div>
         </Reveal>
-        <div className={styles.footerMeta}>
-          <span>© {new Date().getFullYear()} {garage.companyName} · {garage.name}</span>
-          <span>{garage.address}</span>
-          <span>{garage.openingHours}</span>
-          {garage.isDemo ? <span>{t('demoPreset')}</span> : null}
-        </div>
       </section>
     </main>
   );
