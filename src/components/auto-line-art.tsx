@@ -64,7 +64,6 @@ export function AutoLineArt() {
       <div className={`${styles.bokeh} ${styles.bokehB}`} />
       <div className={`${styles.bokeh} ${styles.bokehC}`} />
       <div className={`${styles.bokeh} ${styles.bokehD}`} />
-      <div className={styles.ghost}>KV</div>
       <svg className={styles.rain} viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" focusable="false">
         {drops.map((d, i) => (
           <g key={i} opacity={d.o}>

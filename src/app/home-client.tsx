@@ -19,7 +19,6 @@ export function HomeClient() {
   return (
     <main id="main-content">
       <section className={styles.hero}>
-        <span className={styles.heroGhost} aria-hidden="true">KV</span>
         <Reveal>
           <p className={styles.eyebrow}>{garage.name} — Colombo</p>
           <h1 className={styles.title}>

@@ -73,12 +73,11 @@
 .bokehB{width:260px;height:260px;right:10%;top:20%;background:radial-gradient(circle,rgba(40,190,200,.30),transparent 68%);transform:translateY(calc(var(--scroll) * -110px))}
 .bokehC{width:190px;height:190px;left:34%;bottom:8%;background:radial-gradient(circle,rgba(240,170,80,.20),transparent 68%);transform:translateY(calc(var(--scroll) * -150px))}
 .bokehD{width:150px;height:150px;right:26%;bottom:22%;background:radial-gradient(circle,rgba(220,70,70,.16),transparent 68%);transform:translateY(calc(var(--scroll) * -190px))}
-.ghost{position:absolute;right:-.08em;top:6%;font-size:min(34vw,30rem);font-weight:900;letter-spacing:-.06em;line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(159,195,232,.13);transform:translateY(calc(var(--scroll) * -90px));user-select:none}
 .rain{position:absolute;inset:-4% 0;width:100%;height:108%;opacity:.55;transform:translateY(calc(var(--scroll) * -46px))}
 .calm .rain{opacity:.25}.calm .bokeh{opacity:.55}
 .grain{position:absolute;inset:-50%;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");animation:grainShift 1.2s steps(4) infinite}
 .vignette{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 42%,transparent 52%,rgba(4,8,14,.62) 100%)}
 @keyframes grainShift{0%{transform:translate(0,0)}25%{transform:translate(-2%,1%)}50%{transform:translate(1%,-2%)}75%{transform:translate(-1%,2%)}100%{transform:translate(0,0)}}
 .paused .grain{animation-play-state:paused}
-@media (max-width:640px){.rain{opacity:.34}.bokeh{filter:blur(30px)}.ghost{font-size:52vw;opacity:.8}}
-@media (prefers-reduced-motion:reduce){.grain{animation:none}.atmosphere,.bokeh,.ghost,.rain{transform:none}}
+@media (max-width:640px){.rain{opacity:.34}.bokeh{filter:blur(30px)}}
+@media (prefers-reduced-motion:reduce){.grain{animation:none}.atmosphere,.bokeh,.rain{transform:none}}
