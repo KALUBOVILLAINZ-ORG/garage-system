@@ -75,6 +75,19 @@ const en = {
   statusInProgress: 'In progress', statusQualityCheck: 'Quality check',
   statusReady: 'Ready', statusCompleted: 'Completed', statusCancelled: 'Cancelled',
   loading: 'Loading…', save: 'Save', search: 'Search', view: 'View',
+  emailOrUsername: 'Email or username',
+  support: 'Support', supportTitle: 'Support',
+  supportLede: 'Something wrong with a booking, the Customer Portal, or this site? Tell us here and we will follow up through our support channels.',
+  supportCategory: 'Issue type', supportDescription: 'Describe the issue',
+  supportContact: 'Email or phone for follow-up', supportReference: 'Booking reference',
+  supportConsent: 'I agree to my details being used only to handle this support request, as described in the',
+  sendSupportRequest: 'Send support request', sending: 'Sending…',
+  supportSent: 'Support request received. Keep your reference below if you contact us again.',
+  supportChannels: 'Other support channels', needHelp: 'Need help?',
+  catBooking: 'Booking problem', catPortal: 'Customer Portal problem',
+  catPayment: 'Payment / invoice', catVehicle: 'Vehicle / job update',
+  catTechnical: 'Website / technical', catOther: 'Other',
+
 } as const;
 export type MessageKey = keyof typeof en;
 const si: Record<MessageKey, string> = {
@@ -142,6 +155,19 @@ const si: Record<MessageKey, string> = {
   statusInProgress: 'ක්‍රියාත්මක වෙමින්', statusQualityCheck: 'ගුණාත්මක පරීක්ෂාව',
   statusReady: 'සූදානම්', statusCompleted: 'සම්පූර්ණයි', statusCancelled: 'අවලංගු කළා',
   loading: 'පූරණය වෙමින්…', save: 'සුරකින්න', search: 'සොයන්න', view: 'බලන්න',
+  emailOrUsername: 'විද්‍යුත් තැපෑල හෝ පරිශීලක නාමය',
+  support: 'සහාය', supportTitle: 'සහාය',
+  supportLede: 'වෙන් කිරීමක්, පාරිභෝගික ද්වාරය හෝ මෙම වෙබ් අඩවිය සම්බන්ධයෙන් ගැටලුවක් තිබේද? මෙහි අපට කියන්න, අපගේ සහාය නාලිකා හරහා අපි පසු විපරම් කරමු.',
+  supportCategory: 'ගැටලු වර්ගය', supportDescription: 'ගැටලුව විස්තර කරන්න',
+  supportContact: 'පසු විපරම සඳහා විද්‍යුත් තැපෑල හෝ දුරකථනය', supportReference: 'වෙන් කිරීමේ අංකය',
+  supportConsent: 'මෙම සහාය ඉල්ලීම හැසිරවීමට පමණක් මගේ විස්තර භාවිතා කිරීමට මම එකඟ වෙමි, විස්තර කර ඇති පරිදි',
+  sendSupportRequest: 'සහාය ඉල්ලීම එවන්න', sending: 'එවමින්…',
+  supportSent: 'සහාය ඉල්ලීම ලැබුණි. නැවත අප අමතන්නේ නම් පහත අංකය තබා ගන්න.',
+  supportChannels: 'වෙනත් සහාය නාලිකා', needHelp: 'උදව් අවශ්‍යද?',
+  catBooking: 'වෙන් කිරීමේ ගැටලුව', catPortal: 'පාරිභෝගික ද්වාර ගැටලුව',
+  catPayment: 'ගෙවීම / ඉන්වොයිසිය', catVehicle: 'වාහනය / රැකියා යාවත්කාලීනය',
+  catTechnical: 'වෙබ් අඩවිය / තාක්ෂණික', catOther: 'වෙනත්',
+
 };
 export const MESSAGES: Record<Locale, Record<MessageKey, string>> = { en, si };
 export function t(locale: Locale, key: MessageKey): string {

@@ -38,7 +38,7 @@ export function demoLoginAllowed(env: NodeJS.ProcessEnv = process.env): boolean 
 }
 
 const DUMMY_HASH = hashPassword('timing-equalisation-dummy', 'ffeeddccbbaa99887766554433221100');
-export const DEMO_STAFF = { username: 'demo-staff', password: 'demo-garage-2026' } as const;
+export const DEMO_STAFF = { username: 'demo-staff', email: 'demo@kalubovillainz.example', password: 'demo-garage-2026' } as const;
 
 export function authenticateStaff(
   username: string,
@@ -50,17 +50,20 @@ export function authenticateStaff(
   if (configuredUser && configuredHash) {
     // Always run scrypt so unknown usernames take the same time as a
     // wrong password (no user-enumeration timing oracle).
-    const ok = verifyPassword(password, username === configuredUser ? configuredHash : DUMMY_HASH);
-    if (username === configuredUser && ok) {
+    const configuredEmail = env.STAFF_EMAIL?.trim().toLowerCase();
+    const matches = username === configuredUser
+      || (Boolean(configuredEmail) && username.trim().toLowerCase() === configuredEmail);
+    const ok = verifyPassword(password, matches ? configuredHash : DUMMY_HASH);
+    if (matches && ok) {
       if (env.STAFF_ROLE && !isStaffRole(env.STAFF_ROLE)) return null; // fail closed
-      return { username, demo: false, role: isStaffRole(env.STAFF_ROLE) ? env.STAFF_ROLE : 'owner' };
+      return { username: configuredUser, demo: false, role: isStaffRole(env.STAFF_ROLE) ? env.STAFF_ROLE : 'owner' };
     }
     return null;
   }
   if (demoLoginAllowed(env)
-    && username === DEMO_STAFF.username
+    && (username === DEMO_STAFF.username || username.trim().toLowerCase() === DEMO_STAFF.email)
     && verifyPassword(password, hashPassword(DEMO_STAFF.password, '00112233445566778899aabbccddeeff'))) {
-    return { username, demo: true, role: 'owner' };
+    return { username: DEMO_STAFF.username, demo: true, role: 'owner' };
   }
   return null;
 }

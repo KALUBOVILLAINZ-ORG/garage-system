@@ -2,7 +2,7 @@
 
 ## What exists on `dev-shank`
 
-- **Staff session login** (`/staff/login`): username + password verified
+- **Staff session login** (`/login` (old `/staff/login` redirects)): username + password verified
   against a scrypt hash from the environment. Sessions are HMAC-signed,
   expiring (8h) tokens in an `httpOnly`, `SameSite=Lax` cookie (`Secure`
   on HTTPS).

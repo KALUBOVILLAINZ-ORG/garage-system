@@ -6,13 +6,14 @@ import { deriveCustomers } from '../lib/customers.ts';
 import type { Booking } from '../lib/bookings.ts';
 import { makeInvoiceNumber, nextInvoiceSequence } from '../lib/invoice.ts';
 import type { RightsRequest } from '../lib/privacy.ts';
+import type { SupportRequest } from '../lib/support.ts';
 import { getDbPool } from './db.ts';
-export type OpsState={jobCards:Record<string,JobCard>;inventory:InventoryState;settings:GarageSettings;outbox:OutboxMessage[];rightsRequests:RightsRequest[]};
+export type OpsState={jobCards:Record<string,JobCard>;inventory:InventoryState;settings:GarageSettings;outbox:OutboxMessage[];rightsRequests:RightsRequest[];supportRequests:SupportRequest[]};
 export type AuditEntry={id:string;actor:string;actorRole:string;action:string;entity:string;entityId:string;detail:Record<string,unknown>;createdAt:string};
 export interface OpsRepository{readonly mode:'demo-memory'|'postgresql';get():Promise<OpsState>;put(patch:Partial<OpsState>):Promise<OpsState>;enqueue(m:OutboxMessage):Promise<OutboxMessage[]>;
  audit(e:Omit<AuditEntry,'id'|'createdAt'>):Promise<void>;listAudit(limit?:number):Promise<AuditEntry[]>;
  syncCustomers(bookings:Booking[]):Promise<number>;nextInvoiceNumber(year:number,existing:string[]):Promise<string>;}
-const seed=():OpsState=>({jobCards:{},inventory:seedInventory(),settings:defaultSettings(),outbox:[],rightsRequests:[]});
+const seed=():OpsState=>({jobCards:{},inventory:seedInventory(),settings:defaultSettings(),outbox:[],rightsRequests:[],supportRequests:[]});
 export class MemoryOpsRepository implements OpsRepository{readonly mode='demo-memory' as const;private state=seed();private auditLog:AuditEntry[]=[];private invoiceSeq=new Map<number,number>();
  async get(){return structuredClone(this.state);}
  async put(patch:Partial<OpsState>){this.state={...this.state,...structuredClone(patch)};return this.get();}
@@ -54,6 +55,8 @@ export class PostgresOpsRepository implements OpsRepository{readonly mode='postg
    base.outbox=out.rows.map(r=>({id:String(r.id),bookingId:String(r.booking_id??''),reference:String(r.reference),channel:r.channel as OutboxMessage['channel'],to:String(r.recipient),template:r.template as OutboxMessage['template'],body:String(r.body),status:r.status as OutboxMessage['status'],createdAt:new Date(String(r.created_at)).toISOString(),dedupeKey:String(r.dedupe_key)}));
    try{const rr=await this.db.query('SELECT * FROM privacy_rights_requests ORDER BY created_at DESC LIMIT 200');
     base.rightsRequests=rr.rows.map(r=>({id:String(r.id),type:r.type as RightsRequest['type'],reference:String(r.reference),note:String(r.note??''),status:r.status as RightsRequest['status'],createdAt:new Date(String(r.created_at)).toISOString(),completedAt:r.completed_at?new Date(String(r.completed_at)).toISOString():null,staffNote:String(r.staff_note??'')}));}catch{/* migration 007 not applied yet */}
+   try{const sr=await this.db.query('SELECT * FROM support_requests ORDER BY created_at DESC LIMIT 200');
+    base.supportRequests=sr.rows.map(r=>({id:String(r.id),category:r.category as SupportRequest['category'],description:String(r.description),contact:String(r.contact??''),reference:String(r.reference??''),status:r.status as SupportRequest['status'],createdAt:new Date(String(r.created_at)).toISOString(),staffNote:String(r.staff_note??'')}));}catch{/* migration 010 not applied yet */}
   }catch{/* migrations not applied: demo seed, documented unverified */}
   return base;}
  async put(patch:Partial<OpsState>){
@@ -69,6 +72,7 @@ export class PostgresOpsRepository implements OpsRepository{readonly mode='postg
     }catch{orphans[card.bookingId]=card;}}
    await this.db.query("INSERT INTO ops_documents(key,value) VALUES('jobCards',$1::jsonb) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=now()",[JSON.stringify(orphans)]);}
   if(patch.rightsRequests){for(const r of patch.rightsRequests)await this.db.query('INSERT INTO privacy_rights_requests(id,type,reference,note,status,created_at,completed_at,staff_note) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(id) DO UPDATE SET status=EXCLUDED.status,completed_at=EXCLUDED.completed_at,staff_note=EXCLUDED.staff_note',[r.id,r.type,r.reference,r.note,r.status,r.createdAt,r.completedAt,r.staffNote]).catch(()=>{});}
+  if(patch.supportRequests){for(const r of patch.supportRequests)await this.db.query('INSERT INTO support_requests(id,category,description,contact,reference,status,staff_note,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(id) DO UPDATE SET status=EXCLUDED.status,staff_note=EXCLUDED.staff_note',[r.id,r.category,r.description,r.contact,r.reference,r.status,r.staffNote,r.createdAt]).catch(()=>{});}
   return this.get();}
  async enqueue(m:OutboxMessage){await this.db.query('INSERT INTO notification_outbox(id,booking_id,reference,channel,recipient,template,body,status,dedupe_key) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(dedupe_key) DO NOTHING',[m.id,m.bookingId||null,m.reference,m.channel,m.to,m.template,m.body,m.status,m.dedupeKey]);return (await this.get()).outbox;}
  async audit(e:Omit<AuditEntry,'id'|'createdAt'>){await this.db.query('INSERT INTO audit_log(actor,actor_role,action,entity,entity_id,detail) VALUES($1,$2,$3,$4,$5,$6::jsonb)',[e.actor,e.actorRole,e.action,e.entity,e.entityId,JSON.stringify(e.detail)]).catch(()=>{});}

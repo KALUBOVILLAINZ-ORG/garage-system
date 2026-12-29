@@ -264,6 +264,7 @@ export function PortalClient() {
           <p className={styles.hint}>
             {t('rightsIntro')}{' '}
             <PrivacyAgreementButton audience="customer" label={t('readCustomerAgreement')} />
+            {' · '}<a href="/support">{t('needHelp')} {t('support')}</a>
             {' · '}<Link href="/privacy">{t('privacyNotice')}</Link>
           </p>
           <form className={styles.form} aria-label="Privacy rights request"

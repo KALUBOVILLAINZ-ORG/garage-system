@@ -16,6 +16,9 @@ export default function NotFound() {
         <Link href="/book" className={styles.secondary}>
           Book a service
         </Link>
+        <Link href="/support" className={styles.secondary}>
+          Contact support
+        </Link>
       </div>
     </main>
   );

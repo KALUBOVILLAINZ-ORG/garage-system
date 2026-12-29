@@ -8,11 +8,13 @@ import { isStaffRole, type StaffRole } from '../lib/roles.ts';
  * Passwords are scrypt hashes only. Live PG mode unverified (KNOWN_ISSUES).
  */
 export type StaffUser = {
-  id: string; username: string; displayName: string; role: StaffRole;
+  id: string; username: string; email: string | null; displayName: string; role: StaffRole;
   active: boolean; demo: boolean; createdAt: string; passwordChangedAt: string | null;
 };
 type StoredUser = StaffUser & { passwordHash: string };
-export type CreateStaffUserInput = { username: string; displayName?: string; role: StaffRole; password: string };
+export type CreateStaffUserInput = { username: string; email?: string; displayName?: string; role: StaffRole; password: string };
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export function normalizeIdentifier(v: string): string { return v.trim().toLowerCase(); }
 
 export function validateNewStaffUser(input: Partial<CreateStaffUserInput>): string | null {
   if (!input.username || !/^[a-z0-9][a-z0-9._-]{2,39}$/i.test(input.username.trim())) {
@@ -21,6 +23,7 @@ export function validateNewStaffUser(input: Partial<CreateStaffUserInput>): stri
   if (!isStaffRole(input.role)) return 'Choose a valid role.';
   if (!input.password || input.password.length < 12) return 'Password must be at least 12 characters.';
   if (input.password.length > 200) return 'Password is too long.';
+  if (input.email && !EMAIL_RE.test(input.email.trim())) return 'Enter a valid email address.';
   if ((input.displayName ?? '').length > 80) return 'Display name is too long.';
   return null;
 }
@@ -41,7 +44,7 @@ export class MemoryStaffUsersRepository implements StaffUsersRepository {
   private users: StoredUser[];
   constructor(seedDemo = true) {
     this.users = seedDemo ? [{
-      id: 'user-demo-owner', username: 'demo-staff', displayName: 'Demo Owner (demo)',
+      id: 'user-demo-owner', username: 'demo-staff', email: 'demo@kalubovillainz.example', displayName: 'Demo Owner (demo)',
       role: 'owner', active: true, demo: true, createdAt: new Date().toISOString(),
       passwordChangedAt: null, passwordHash: hashPassword('demo-garage-2026', '00112233445566778899aabbccddeeff'),
     }] : [];
@@ -50,9 +53,11 @@ export class MemoryStaffUsersRepository implements StaffUsersRepository {
   async create(input: CreateStaffUserInput) {
     const error = validateNewStaffUser(input); if (error) throw new Error(error);
     const username = input.username.trim().toLowerCase();
+    const email = input.email?.trim().toLowerCase() || null;
     if (this.users.some((u) => u.username === username)) throw new Error('Username already exists.');
+    if (email && this.users.some((u) => u.email === email)) throw new Error('Email already exists.');
     const user: StoredUser = {
-      id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, username,
+      id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, username, email,
       displayName: input.displayName?.trim() || username, role: input.role, active: true,
       demo: true, createdAt: new Date().toISOString(), passwordChangedAt: null,
       passwordHash: hashPassword(input.password),
@@ -74,8 +79,9 @@ export class MemoryStaffUsersRepository implements StaffUsersRepository {
     }
     u.role = role; return pub(u);
   }
-  async authenticate(username: string, password: string) {
-    const u = this.users.find((x) => x.username === username.trim().toLowerCase());
+  async authenticate(identifier: string, password: string) {
+    const id = normalizeIdentifier(identifier);
+    const u = this.users.find((x) => x.username === id || x.email === id);
     const ok = verifyPassword(password, u?.passwordHash ?? hashPassword('dummy', 'ffeeddccbbaa99887766554433221100'));
     if (!u || !u.active || !ok) return null;
     return { username: u.username, demo: u.demo, role: u.role, userId: u.id, displayName: u.displayName };
@@ -90,7 +96,7 @@ export class MemoryStaffUsersRepository implements StaffUsersRepository {
 }
 type Q = { query(text: string, params?: unknown[]): Promise<{ rows: Record<string, unknown>[] }> };
 const rowUser = (r: Record<string, unknown>): StoredUser => ({
-  id: String(r.id), username: String(r.username),
+  id: String(r.id), username: String(r.username), email: r.email ? String(r.email) : null,
   displayName: String(r.display_name ?? r.username),
   role: isStaffRole(r.role) ? r.role : 'mechanic', active: r.active !== false,
   demo: false, createdAt: new Date(String(r.created_at)).toISOString(),
@@ -110,10 +116,10 @@ export class PostgresStaffUsersRepository implements StaffUsersRepository {
     const id = `user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     try {
       const { rows } = await this.db.query(
-        'INSERT INTO staff_users(id,username,display_name,password_hash,role) VALUES($1,$2,$3,$4,$5) RETURNING *',
-        [id, username, input.displayName?.trim() || username, hashPassword(input.password), input.role]);
+        'INSERT INTO staff_users(id,username,email,display_name,password_hash,role) VALUES($1,$2,$3,$4,$5,$6) RETURNING *',
+        [id, username, input.email?.trim().toLowerCase() || null, input.displayName?.trim() || username, hashPassword(input.password), input.role]);
       return pub(rowUser(rows[0]));
-    } catch { throw new Error('Username already exists or staff_users table is missing (run migrations).'); }
+    } catch { throw new Error('Username/email already exists or staff_users table is missing (run migrations).'); }
   }
   async setActive(id: string, active: boolean) {
     if (!active) {
@@ -141,10 +147,10 @@ export class PostgresStaffUsersRepository implements StaffUsersRepository {
       'UPDATE staff_users SET role=$2 WHERE id=$1 RETURNING *', [id, role]);
     return rows[0] ? pub(rowUser(rows[0])) : null;
   }
-  async authenticate(username: string, password: string) {
+  async authenticate(identifier: string, password: string) {
     try {
       const { rows } = await this.db.query(
-        'SELECT * FROM staff_users WHERE lower(username)=lower($1) LIMIT 1', [username.trim()]);
+        'SELECT * FROM staff_users WHERE lower(username)=lower($1) OR lower(email)=lower($1) LIMIT 1', [identifier.trim()]);
       if (!rows[0]) { verifyPassword(password, hashPassword('dummy', 'ffeeddccbbaa99887766554433221100')); return null; }
       const u = rowUser(rows[0]);
       if (!u.active || !verifyPassword(password, u.passwordHash)) return null;

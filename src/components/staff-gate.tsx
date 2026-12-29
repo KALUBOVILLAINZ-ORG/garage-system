@@ -58,7 +58,7 @@ export function StaffGate({ children }: { children: ReactNode }) {
         <h2>{t('staffGateTitle')}</h2>
         <p>{t('staffGateText')}</p>
         <div className={styles.actions} style={{ justifyContent: 'center' }}>
-          <Link href="/staff/login" className={styles.primary}>{t('signIn')}</Link>
+          <Link href="/login" className={styles.primary}>{t('signIn')}</Link>
         </div>
       </div>
     );
@@ -82,7 +82,7 @@ export function StaffGate({ children }: { children: ReactNode }) {
           declineLabel={t('signOut')}
           onDecline={async () => {
             await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
-            router.push('/staff/login');
+            router.push('/login');
             router.refresh();
           }}
           onAccept={async () => {
@@ -112,13 +112,13 @@ export function StaffGate({ children }: { children: ReactNode }) {
         <Link href="/staff/customers">Customers</Link> ·{' '}
         <Link href="/staff/reports">Reports</Link> ·{' '}
         <Link href="/staff/outbox">Outbox</Link> ·{' '}
-        <Link href="/staff/setup">Setup</Link> · <Link href="/staff/audit">Audit</Link> · <Link href="/staff/users">Users</Link> · <Link href="/staff/privacy">Privacy</Link> · <PrivacyAgreementButton audience="staff" label={t('readStaffAgreement')} /> · <a href="/api/export">Export data</a> ·{' '}
+        <Link href="/staff/setup">Setup</Link> · <Link href="/staff/audit">Audit</Link> · <Link href="/staff/users">Users</Link> · <Link href="/staff/privacy">Privacy</Link> · <Link href="/staff/support">Support inbox</Link> · <PrivacyAgreementButton audience="staff" label={t('readStaffAgreement')} /> · <a href="/api/export">Export data</a> ·{' '}
         <button
           type="button"
           className={styles.chip}
           onClick={async () => {
             await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
-            router.push('/staff/login');
+            router.push('/login');
             router.refresh();
           }}
         >

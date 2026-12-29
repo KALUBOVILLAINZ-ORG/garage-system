@@ -3,12 +3,12 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ROLE_LABELS, type StaffRole } from '@/lib/roles';
 import styles from '../../app.module.css';
 
-type User = { id: string; username: string; displayName: string; role: StaffRole; active: boolean; demo: boolean };
+type User = { id: string; username: string; email?: string | null; displayName: string; role: StaffRole; active: boolean; demo: boolean };
 export function UsersClient() {
   const [users, setUsers] = useState<User[]>([]);
   const [mode, setMode] = useState('');
   const [message, setMessage] = useState('');
-  const [form, setForm] = useState({ username: '', displayName: '', role: 'mechanic' as StaffRole, password: '' });
+  const [form, setForm] = useState({ username: '', email: '', displayName: '', role: 'mechanic' as StaffRole, password: '' });
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '' });
   const load = async () => {
     const r = await fetch('/api/staff-users', { cache: 'no-store' });
@@ -30,7 +30,7 @@ export function UsersClient() {
     });
     const data = await r.json().catch(() => ({}));
     setMessage(r.ok ? `Created ${data.user.username} (${data.user.role}).` : data.error ?? 'Create failed.');
-    if (r.ok) { setForm({ username: '', displayName: '', role: 'mechanic', password: '' }); void load(); }
+    if (r.ok) { setForm({ username: '', email: '', displayName: '', role: 'mechanic', password: '' }); void load(); }
   };
   const patch = async (id: string, body: Record<string, unknown>) => {
     const r = await fetch('/api/staff-users', {
@@ -56,7 +56,7 @@ export function UsersClient() {
       <th scope="col">User</th><th scope="col">Role</th><th scope="col">Active</th><th scope="col">Actions</th>
     </tr></thead><tbody>
       {users.map((u) => (<tr key={u.id}>
-        <td>{u.displayName}<br /><span className={styles.hint}>@{u.username}{u.demo ? ' · demo' : ''}</span></td>
+        <td>{u.displayName}<br /><span className={styles.hint}>@{u.username}{u.email ? ` · ${u.email}` : ''}{u.demo ? ' · demo' : ''}</span></td>
         <td><select aria-label={`Role for ${u.username}`} value={u.role}
           onChange={(e) => void patch(u.id, { role: e.target.value })}>
           {(Object.keys(ROLE_LABELS) as StaffRole[]).map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
@@ -71,6 +71,8 @@ export function UsersClient() {
       <form onSubmit={create}>
         <label className={styles.label}>Username<input className={styles.input} required value={form.username}
           onChange={(e) => setForm({ ...form, username: e.target.value })} autoComplete="off" /></label>
+        <label className={styles.label}>Email (sign-in)<input className={styles.input} type="email" value={form.email}
+          onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="off" /></label>
         <label className={styles.label}>Display name<input className={styles.input} value={form.displayName}
           onChange={(e) => setForm({ ...form, displayName: e.target.value })} /></label>
         <label className={styles.label}>Role<select className={styles.input} value={form.role}
