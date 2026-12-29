@@ -22,7 +22,7 @@ sync in both directions.
 
 ## Open — unverified (not yet proven)
 
-- [ ] **3D background + loader visual verdict.** Bokeh/rain/grain/line-art layers removed; background is now a real Three.js 3D coupe (geometry body/cabin/wheels, rim light, ground grid) behind a clean deep-blue gradient. Loader waits on KALUBOVILLAINZ until window load, then morphs to KV AUTO CARE, every full load. Headless screenshots checked desktop + mobile; final intensity/framing verdict on real devices still open. Old `auto-line-art` files are re-export/comment shims (snapshot pushes cannot delete); remove in a normal git session. Pinned showcase panel still uses simple line art and may want the same upgrade.
+- [ ] **3D background + loader visual verdict.** Bokeh/rain/grain/line-art layers removed; background is now a real Three.js 3D coupe (geometry body/cabin/wheels, rim light, ground grid) behind a clean deep-blue gradient. Loader waits on KALUBOVILLAINZ until window load, then morphs to KV AUTO CARE on one line (same font/colour), holds the final frame 0.5s, then fades; every full load. Car model upgraded: sculpted profile, glasshouse pillars, tread/brake/twin-spoke wheels, DRL headlights, grille, creases, procedural environment reflections. Headless screenshots checked desktop + mobile; final intensity/framing verdict on real devices still open. Old `auto-line-art` files are re-export/comment shims (snapshot pushes cannot delete); remove in a normal git session. Pinned showcase panel still uses simple line art and may want the same upgrade.
 
 - [x] **Hydration mismatch fixed.** Root cause: locale/storage/date
   state could differ between server HTML and first client render

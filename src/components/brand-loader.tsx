@@ -10,8 +10,10 @@ import styles from './brand-loader.module.css';
  * 2. Once the window load event has fired (hydration is already
  *    done, because this effect is running) and the word has been
  *    readable for a minimum hold, it contracts to KV while
- *    AUTO CARE appears behind it.
- * 3. The overlay fades and the page opens.
+ *    AUTO CARE reveals inline after it — same line, same font,
+ *    weight, size and colour: "KV AUTO CARE".
+ * 3. The finished frame holds for 0.5s, then the overlay fades
+ *    and the page opens.
  *
  * A maximum cap guarantees the loader can never get stuck on a
  * slow asset. Reduced motion gets a brief static KV AUTO CARE.
@@ -19,11 +21,12 @@ import styles from './brand-loader.module.css';
 const WORD = 'KALUBOVILLAINZ';
 const MIN_HOLD_MS = 650;
 const MAX_WAIT_MS = 4000;
-const MORPH_MS = 980;
+const MORPH_MS = 1120;
+const FINAL_HOLD_MS = 500;
 const LEAVE_MS = 360;
 const REDUCED_HOLD_MS = 550;
 
-type Phase = 'wait' | 'morph' | 'leave' | 'done';
+type Phase = 'wait' | 'morph' | 'hold' | 'leave' | 'done';
 
 export function BrandLoader() {
   const [phase, setPhase] = useState<Phase>('wait');
@@ -40,8 +43,13 @@ export function BrandLoader() {
     document.body.style.overflow = 'hidden';
 
     const finish = () => {
-      setPhase('leave');
-      timers.push(setTimeout(() => setPhase('done'), LEAVE_MS));
+      // Animation fully finished: hold the final frame 0.5s
+      // before fading out to show the page.
+      setPhase('hold');
+      timers.push(setTimeout(() => {
+        setPhase('leave');
+        timers.push(setTimeout(() => setPhase('done'), LEAVE_MS));
+      }, FINAL_HOLD_MS));
     };
     const morph = () => {
       if (morphStarted) return;
@@ -88,8 +96,7 @@ export function BrandLoader() {
       aria-label="Loading KV Auto Care"
     >
       <div className={styles.stage} aria-hidden="true">
-        <span className={styles.autoCare}>AUTO CARE</span>
-        <span className={styles.word}>
+        <span className={styles.line}>
           {WORD.split('').map((ch, i) => {
             const keep = ch === 'K' || ch === 'V';
             return (
@@ -102,6 +109,7 @@ export function BrandLoader() {
               </span>
             );
           })}
+          <span className={styles.autoCare}>AUTO CARE</span>
         </span>
       </div>
       <div className={styles.track} aria-hidden="true"><span className={styles.bar} /></div>
