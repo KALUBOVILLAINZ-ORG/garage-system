@@ -1,7 +1,7 @@
 /* Garage PWA service worker.
    Caches only the public shell. Never caches API responses or the
    booking/portal/staff pages, which may contain customer data. */
-const CACHE = 'garage-shell-v1';
+const CACHE = 'garage-shell-v2';
 const SHELL = ['/', '/offline', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 const NEVER_CACHE = ['/api/', '/book', '/portal', '/staff'];
 

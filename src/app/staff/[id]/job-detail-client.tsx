@@ -1,9 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { BookingCard } from '@/components/booking-card';
-import { garage } from '@/config/garage';
 import {
   STATUS_LABELS, advanceBooking, canCancel, cancelBooking, nextStatus,
 } from '@/lib/bookings';
@@ -16,7 +15,7 @@ import {
   removeJobLine, saveJobCard, setApproval,
   type JobCard, type JobLineKind, type PaymentMethod,
 } from '@/lib/job-card';
-import { loadSettings } from '@/lib/settings';
+import { defaultSettings, loadSettings, type GarageSettings } from '@/lib/settings';
 import { useBookings } from '@/lib/use-bookings';
 import styles from '../../app.module.css';
 
@@ -50,8 +49,13 @@ export function JobDetailClient({ id }: { id: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [booking?.id]);
 
-  const settings = useMemo(() => {
-    try { return loadSettings(); } catch { return garage; }
+  // First render matches server HTML (config defaults); stored demo
+  // settings apply after mount only.
+  const [settings, setSettings] = useState<GarageSettings>(() => defaultSettings());
+  useEffect(() => {
+    // Sync from browser demo store (external system).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    try { setSettings(loadSettings()); } catch { /* defaults */ }
   }, []);
   const totals = card ? jobTotals(card, settings.tax) : null;
 

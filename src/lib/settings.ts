@@ -56,6 +56,16 @@ export function validateSettings(value: unknown): { ok: true; settings: GarageSe
 }
 
 export const SETTINGS_KEY = 'garage-demo-settings-v1';
+
+/** Demo preset names used before the KV Auto Care header brand. Stored
+ * settings carrying one of these are migrated; a genuine custom garage
+ * name chosen in Settings is preserved. */
+const LEGACY_DEMO_NAMES = new Set(['Apex Auto Care', 'Kalubovillainz']);
+
+export function migrateSettings(settings: GarageSettings): GarageSettings {
+  if (!LEGACY_DEMO_NAMES.has(settings.name.trim())) return settings;
+  return { ...settings, name: garage.name, companyName: garage.companyName };
+}
 export const SETTINGS_EVENT = 'garage-settings-changed';
 
 export function loadSettings(): GarageSettings {
@@ -63,7 +73,7 @@ export function loadSettings(): GarageSettings {
     const raw = window.localStorage.getItem(SETTINGS_KEY);
     if (raw) {
       const result = validateSettings(JSON.parse(raw));
-      if (result.ok) return result.settings;
+      if (result.ok) return migrateSettings(result.settings);
     }
   } catch { /* fall through */ }
   return defaultSettings();
