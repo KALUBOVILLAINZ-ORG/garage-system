@@ -104,7 +104,7 @@ export function StaffGate({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <p className={styles.demoNote} role="note">
+      <div className={styles.demoNote} role="note">
         Signed in as <strong>{staff?.username}</strong>{staff?.role ? ` · role: ${staff.role} (proposal)` : ''}
         {staff?.demo ? ' (demo account — set STAFF_USERNAME / STAFF_PASSWORD_HASH for a real deployment)' : ''}.{' '}
         <Link href="/staff">Queue</Link> · <Link href="/staff/calendar">Calendar</Link> · <Link href="/staff/inventory">Inventory</Link> ·{' '}
@@ -124,7 +124,7 @@ export function StaffGate({ children }: { children: ReactNode }) {
         >
           {t('signOut')}
         </button>
-      </p>
+      </div>
       {children}
     </>
   );

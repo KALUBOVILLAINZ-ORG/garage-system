@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { garage } from '@/config/garage';
 import {
   PRIVACY_AGREEMENTS, type PrivacyAudience,
@@ -36,9 +37,10 @@ type DialogProps = {
  * Accessible privacy-agreement modal. Uses the native <dialog> element
  * with showModal(), which provides focus trapping, Esc handling and
  * inert background; aria-modal/labelledby/describedby are set
- * explicitly. Content scrolls inside the dialog. Initial render is
- * closed and deterministic on server and client (no storage/window
- * reads), so it cannot cause hydration mismatches.
+ * explicitly. Content scrolls inside the dialog. The dialog is
+ * portalled to document.body after mount and renders nothing on the
+ * server, so trigger buttons may sit inside paragraph/label text without
+ * invalid block-in-paragraph nesting or hydration mismatches.
  */
 export function PrivacyAgreementDialog({
   audience, open, onClose, onAccept, acceptLabel, mandatory = false,
@@ -54,6 +56,9 @@ export function PrivacyAgreementDialog({
   const titleId = useId();
   const introId = useId();
   const details = controller ?? garage.privacy;
+  const mounted = useSyncExternalStore(
+    () => () => {}, () => true, () => false,
+  );
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -65,7 +70,7 @@ export function PrivacyAgreementDialog({
     } else if (!open && dialog.open) {
       dialog.close();
     }
-  }, [open ]);
+  }, [open, mounted]);
 
   const handleAccept = async () => {
     if (!onAccept) { onClose(); return; }
@@ -80,7 +85,9 @@ export function PrivacyAgreementDialog({
     }
   };
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <dialog
       ref={dialogRef}
       className={styles.dialog}
@@ -166,7 +173,8 @@ export function PrivacyAgreementDialog({
           </button>
         )}
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }
 
@@ -187,7 +195,7 @@ export function PrivacyAgreementButton({
   return (
     <>
       <button type="button" className={className ?? styles.linkButton}
-        onClick={() => setOpen(true)} aria-haspopup="dialog">
+        onClick={(event) => { event.preventDefault(); event.stopPropagation(); setOpen(true); }} aria-haspopup="dialog">
         {label}
       </button>
       <PrivacyAgreementDialog

@@ -53,9 +53,9 @@ export function SettingsClient() {
     <>
       <section className={styles.panel}>
         <h2 className={styles.sectionTitle}>{t('staff')}</h2>
-        <p className={styles.hint}>
+        <div className={styles.hint}>
           <PrivacyAgreementButton audience="staff" label={t('readStaffAgreement')} />
-        </p>
+        </div>
       </section>
       {message ? <p className={styles.demoNote} role="status">{message}</p> : null}
       <form className={styles.form} onSubmit={onSave}>

@@ -86,11 +86,11 @@ export function StaffLoginClient() {
           </button>
         </div>
       </form>
-      <p className={styles.hint}>
+      <div className={styles.hint}>
         <PrivacyAgreementButton audience="staff" label={t('readStaffAgreement')} />
         {' '}— acknowledgement of the current version is required after sign-in,
         before entering the Staff Portal.
-      </p>
+      </div>
     </>
   );
 }

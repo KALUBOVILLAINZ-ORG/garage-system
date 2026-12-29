@@ -261,12 +261,12 @@ export function PortalClient() {
           )}
 
           <h2 className={styles.sectionTitle}>{t('privacyRights')}</h2>
-          <p className={styles.hint}>
+          <div className={styles.hint}>
             {t('rightsIntro')}{' '}
             <PrivacyAgreementButton audience="customer" label={t('readCustomerAgreement')} />
             {' · '}<a href="/support">{t('needHelp')} {t('support')}</a>
             {' · '}<Link href="/privacy">{t('privacyNotice')}</Link>
-          </p>
+          </div>
           <form className={styles.form} aria-label="Privacy rights request"
             onSubmit={async (e) => {
               e.preventDefault(); setRightsMsg(''); setRightsExport('');
