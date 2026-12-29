@@ -168,3 +168,8 @@ sync in both directions.
   (bluish slate/ice/steel-blue + 3D car background, AA-checked tokens). Confirm
   it reads premium and is easier on the eyes; Sinhala support/login
   strings need native-speaker review like the rest.
+- [ ] **3D car model visual check**: background model is a Sketchfab
+  Free Standard asset by Negitropic, credited in the footer and on
+  `/credits` (see `docs/ASSETS.md`). Optimized derivative only
+  (~1.1 MB GLB); never serve or redistribute the original FBX/source
+  textures. Visual framing check on real desktop + phone still needed.

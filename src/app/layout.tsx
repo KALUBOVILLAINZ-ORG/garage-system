@@ -49,6 +49,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/portal">Customer Portal</Link>
             {' · '}
             <Link href="/support">Support</Link>
+            {' · '}
+            <Link href="/credits">Credits</Link>
+            <div style={{ marginTop: '8px', fontSize: '0.75rem', opacity: 0.75 }}>
+              3D car model “Original Design Concept Car (2006)” by Negitropic via
+              Sketchfab. Site 3D assets are provided for viewing on this site only —
+              extracting, republishing or reusing them is prohibited.
+            </div>
           </footer>
         </Providers>
       </body>
