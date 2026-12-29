@@ -1,12 +1,63 @@
-.art {
-  position: absolute;
+.wrap {
+  --scroll: 0;
+  position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  color: var(--brand-soft);
-  opacity: 0.13;
-  pointer-events: none;
   z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--brand-soft);
+  perspective: 1200px;
 }
-@media (max-width: 640px) { .art { opacity: 0.09; } }
-@media (prefers-reduced-motion: reduce) { .art { animation: none; } }
+.layer {
+  position: absolute;
+  inset: -6% 0;
+  width: 100%;
+  height: 112%;
+  will-change: transform, opacity;
+}
+.back {
+  opacity: 0.1;
+  transform: translateY(calc(var(--scroll) * -36px)) rotateX(calc(var(--scroll) * 4deg)) scale(1.04);
+}
+.mid {
+  opacity: 0.16;
+  transform: translateY(calc(var(--scroll) * -84px)) rotateY(calc((var(--scroll) - 0.5) * 5deg)) scale(1.02);
+}
+.front {
+  opacity: 0.2;
+  transform: translateY(calc(var(--scroll) * -140px)) scale(1.01);
+}
+.calm .back { opacity: 0.05; }
+.calm .mid { opacity: 0.07; }
+.calm .front { opacity: 0.09; }
+/* idle glow: a bright segment travels along the car outline */
+.glowLine {
+  stroke-dasharray: 220 1600;
+  animation: glowTravel 9s linear infinite, glowPulse 4.5s ease-in-out infinite;
+}
+.drawLine {
+  stroke-dasharray: 1400;
+  stroke-dashoffset: calc(1400 - var(--scroll) * 1400);
+}
+.road { animation: roadFlow 14s linear infinite; }
+.gear {
+  transform-origin: 1020px 170px;
+  transform: rotate(calc(var(--scroll) * 160deg));
+}
+.wheel { transform: rotate(calc(var(--scroll) * 540deg)); }
+@keyframes glowTravel { to { stroke-dashoffset: -1820; } }
+@keyframes glowPulse { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@keyframes roadFlow { to { stroke-dashoffset: -720; } }
+.paused .glowLine, .paused .road { animation-play-state: paused; }
+@media (max-width: 640px) {
+  .back { opacity: 0.07; }
+  .mid { opacity: 0.11; }
+  .front { opacity: 0.13; }
+  .calm .mid, .calm .front { opacity: 0.06; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layer, .gear, .wheel { transform: none; }
+  .glowLine, .road { animation: none; }
+  .drawLine { stroke-dashoffset: 0; }
+}
+@media print { .wrap { display: none; } }

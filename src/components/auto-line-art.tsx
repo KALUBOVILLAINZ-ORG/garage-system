@@ -1,40 +1,98 @@
+'use client';
+import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import styles from './auto-line-art.module.css';
 
-/** Original decorative automobile blueprint line art. Purely visual:
- * aria-hidden, no external assets, pointer-events none. */
+/** Animated 3D-looking automobile blueprint background.
+ * Full-page, fixed behind every section. Layered SVG depths move at
+ * different speeds on scroll (parallax + slight tilt), gear/wheels
+ * rotate with scroll progress, and a soft glow pulse travels along
+ * the lines while idle. Decorative only: aria-hidden, pointer-events
+ * none, transform/opacity/stroke-dashoffset animation, rAF-throttled
+ * passive scroll, paused when the tab is hidden, static under
+ * prefers-reduced-motion, lighter on mobile, hidden in print. */
 export function AutoLineArt() {
+  const ref = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const calm = pathname?.startsWith('/staff') || pathname === '/login';
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      el.style.setProperty('--scroll', progress.toFixed(4));
+      el.style.setProperty('--scroll-px', `${Math.round(window.scrollY)}px`);
+    };
+    const onScroll = () => {
+      if (!ticking && !document.hidden) {
+        ticking = true;
+        raf = requestAnimationFrame(update);
+      }
+    };
+    const onVisibility = () => {
+      el.classList.toggle(styles.paused, document.hidden);
+      if (!document.hidden) onScroll();
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
   return (
-    <svg className={styles.art} viewBox="0 0 1200 520" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
-      <g fill="none" stroke="currentColor" strokeWidth="1.5">
-        {/* blueprint grid */}
-        {Array.from({ length: 13 }, (_, i) => (
-          <line key={`v${i}`} x1={i * 100} y1="0" x2={i * 100} y2="520" opacity="0.35" />
-        ))}
-        {Array.from({ length: 6 }, (_, i) => (
-          <line key={`h${i}`} x1="0" y1={i * 104} x2="1200" y2={i * 104} opacity="0.35" />
-        ))}
-        {/* car silhouette */}
-        <path d="M120 360 C180 350 230 344 300 338 L390 258 C420 232 470 220 545 218 L760 218 C835 220 885 244 940 292 L1010 330 C1060 338 1090 348 1100 360 L1096 392 C1094 404 1084 410 1068 410 L990 410 A78 78 0 0 0 834 410 L430 410 A78 78 0 0 0 274 410 L150 410 C132 410 122 402 120 388 Z" />
-        <path d="M410 330 L490 252 L620 248 L620 330 M650 248 L760 250 C820 254 868 282 912 330 L650 330" />
-        <path d="M300 338 L940 338 M620 248 L620 410" opacity="0.7" />
-        {/* wheels */}
-        <circle cx="352" cy="410" r="62" /><circle cx="352" cy="410" r="34" /><circle cx="352" cy="410" r="8" />
-        <circle cx="912" cy="410" r="62" /><circle cx="912" cy="410" r="34" /><circle cx="912" cy="410" r="8" />
-        {[0, 60, 120, 180, 240, 300].map((a) => (
-          <g key={a}>
-            <line x1="352" y1="410" x2={352 + 34 * Math.cos((a * Math.PI) / 180)} y2={410 + 34 * Math.sin((a * Math.PI) / 180)} />
-            <line x1="912" y1="410" x2={912 + 34 * Math.cos((a * Math.PI) / 180)} y2={410 + 34 * Math.sin((a * Math.PI) / 180)} />
+    <div ref={ref} className={`${styles.wrap} ${calm ? styles.calm : ''}`} aria-hidden="true">
+      {/* back layer: blueprint grid + gear */}
+      <svg className={`${styles.layer} ${styles.back}`} viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <g fill="none" stroke="currentColor" strokeWidth="1">
+          {Array.from({ length: 13 }, (_, i) => <line key={`v${i}`} x1={i * 100} y1="0" x2={i * 100} y2="800" opacity="0.3" />)}
+          {Array.from({ length: 9 }, (_, i) => <line key={`h${i}`} x1="0" y1={i * 100} x2="1200" y2={i * 100} opacity="0.3" />)}
+          <g className={styles.gear}>
+            <circle cx="1020" cy="170" r="86" /><circle cx="1020" cy="170" r="36" />
+            {Array.from({ length: 8 }, (_, i) => {
+              const a = (i * Math.PI) / 4;
+              return <line key={i} x1={1020 + 86 * Math.cos(a)} y1={170 + 86 * Math.sin(a)} x2={1020 + 112 * Math.cos(a)} y2={170 + 112 * Math.sin(a)} />;
+            })}
           </g>
-        ))}
-        {/* gear + road */}
-        <circle cx="1050" cy="120" r="54" /><circle cx="1050" cy="120" r="22" />
-        {Array.from({ length: 8 }, (_, i) => {
-          const a = (i * Math.PI) / 4;
-          return <line key={i} x1={1050 + 54 * Math.cos(a)} y1={120 + 54 * Math.sin(a)} x2={1050 + 72 * Math.cos(a)} y2={120 + 72 * Math.sin(a)} />;
-        })}
-        <path d="M40 478 H1160" strokeDasharray="36 24" />
-        <path d="M40 500 H1160" opacity="0.6" />
-      </g>
-    </svg>
+          <circle cx="150" cy="640" r="70" opacity="0.7" /><circle cx="150" cy="640" r="30" opacity="0.7" />
+        </g>
+      </svg>
+      {/* mid layer: car silhouette with travelling glow */}
+      <svg className={`${styles.layer} ${styles.mid}`} viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <g fill="none" stroke="currentColor" strokeWidth="1.6">
+          <path className={styles.glowLine} d="M120 560 C180 550 230 544 300 538 L390 458 C420 432 470 420 545 418 L760 418 C835 420 885 444 940 492 L1010 530 C1060 538 1090 548 1100 560 L1096 592 C1094 604 1084 610 1068 610 L990 610 A78 78 0 0 0 834 610 L430 610 A78 78 0 0 0 274 610 L150 610 C132 610 122 602 120 588 Z" />
+          <path d="M410 530 L490 452 L620 448 L620 530 M650 448 L760 450 C820 454 868 482 912 530 L650 530" opacity="0.85" />
+          <path d="M300 538 L940 538 M620 448 L620 610" opacity="0.55" />
+          <path className={styles.drawLine} d="M120 560 C300 470 520 430 760 440 C920 447 1030 500 1100 560" opacity="0.8" />
+        </g>
+      </svg>
+      {/* front layer: wheels + road */}
+      <svg className={`${styles.layer} ${styles.front}`} viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <g fill="none" stroke="currentColor" strokeWidth="1.6">
+          {[352, 912].map((cx) => (
+            <g key={cx} className={styles.wheel} style={{ transformOrigin: `${cx}px 610px` }}>
+              <circle cx={cx} cy="610" r="62" /><circle cx={cx} cy="610" r="34" /><circle cx={cx} cy="610" r="8" />
+              {[0, 60, 120, 180, 240, 300].map((a) => (
+                <line key={a} x1={cx} y1="610" x2={cx + 34 * Math.cos((a * Math.PI) / 180)} y2={610 + 34 * Math.sin((a * Math.PI) / 180)} />
+              ))}
+            </g>
+          ))}
+          <path className={styles.road} d="M0 700 H1200" strokeDasharray="42 30" />
+          <path d="M0 736 H1200" opacity="0.55" />
+          <path d="M0 664 H1200" opacity="0.35" />
+        </g>
+      </svg>
+    </div>
   );
 }

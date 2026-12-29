@@ -7,7 +7,6 @@ import { formatDuration, formatPrice } from '@/lib/format';
 import styles from './home.module.css';
 import { useLocale } from '@/components/locale-provider';
 import { SERVICE_MESSAGE_KEYS } from '@/lib/i18n';
-import { AutoLineArt } from '@/components/auto-line-art';
 
 
 
@@ -18,7 +17,6 @@ export function HomeClient() {
   return (
     <main id="main-content">
       <section className={styles.hero}>
-        <AutoLineArt />
         <Reveal>
           <p className={styles.eyebrow}>{garage.name} — Colombo</p>
           <h1 className={styles.title}>

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from './providers';
 import { AppNav } from '@/components/app-nav';
+import { AutoLineArt } from '@/components/auto-line-art';
 import { ServiceWorker } from '@/components/service-worker';
 import { garage } from '@/config/garage';
 import Link from "next/link";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Providers>
           <ServiceWorker />
+          <AutoLineArt />
           <AppNav />
           {children}
           <footer style={{ padding: '24px', textAlign: 'center', fontSize: '0.85rem' }}>
