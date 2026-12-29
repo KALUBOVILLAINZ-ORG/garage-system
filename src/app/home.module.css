@@ -18,6 +18,7 @@
 }
 
 .title {
+  color: var(--text);
   font-size: clamp(3.2rem, 13vw, 9.5rem);
   line-height: 0.92;
   letter-spacing: -0.04em;

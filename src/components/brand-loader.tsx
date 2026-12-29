@@ -1,43 +1,110 @@
 'use client';
 import { useEffect, useState } from 'react';
 import styles from './brand-loader.module.css';
-/** Brand intro morph: KALUBOVILLAINZ appears, then contracts within
- * milliseconds — K and V converge while the middle letters fade and
- * slide out — and AUTO CARE reveals behind KV before the page shows.
- * Brief and non-blocking: renders after mount only, pointer-events
- * none, skipped for reduced-motion and repeat session visits. */
+
+/** Brand loading sequence, played on every full page load.
+ *
+ * 1. KALUBOVILLAINZ is rendered by the server, so it is on screen
+ *    immediately and waits there while the page loads (subtle
+ *    progress shimmer underneath).
+ * 2. Once the window load event has fired (hydration is already
+ *    done, because this effect is running) and the word has been
+ *    readable for a minimum hold, it contracts to KV while
+ *    AUTO CARE appears behind it.
+ * 3. The overlay fades and the page opens.
+ *
+ * A maximum cap guarantees the loader can never get stuck on a
+ * slow asset. Reduced motion gets a brief static KV AUTO CARE.
+ * No session/storage skip: every full load plays the sequence. */
 const WORD = 'KALUBOVILLAINZ';
+const MIN_HOLD_MS = 650;
+const MAX_WAIT_MS = 4000;
+const MORPH_MS = 980;
+const LEAVE_MS = 360;
+const REDUCED_HOLD_MS = 550;
+
+type Phase = 'wait' | 'morph' | 'leave' | 'done';
+
 export function BrandLoader() {
-  const [phase, setPhase] = useState<'hidden' | 'show' | 'leave'>('hidden');
+  const [phase, setPhase] = useState<Phase>('wait');
+
   useEffect(() => {
-    try {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      if (sessionStorage.getItem('kv-loader-seen')) return;
-      sessionStorage.setItem('kv-loader-seen', '1');
-    } catch { return; }
-    const show = setTimeout(() => setPhase('show'), 0);
-    const leave = setTimeout(() => setPhase('leave'), 1280);
-    const hide = setTimeout(() => setPhase('hidden'), 1580);
-    return () => { clearTimeout(show); clearTimeout(leave); clearTimeout(hide); };
+    // Static reduced-motion presentation is handled by CSS media
+    // query from first paint; JS only shortens the hold.
+    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const started = performance.now();
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let morphStarted = false;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const finish = () => {
+      setPhase('leave');
+      timers.push(setTimeout(() => setPhase('done'), LEAVE_MS));
+    };
+    const morph = () => {
+      if (morphStarted) return;
+      morphStarted = true;
+      if (isReduced) {
+        timers.push(setTimeout(finish, REDUCED_HOLD_MS));
+        return;
+      }
+      setPhase('morph');
+      timers.push(setTimeout(finish, MORPH_MS));
+    };
+    const morphWhenReadable = () => {
+      const elapsed = performance.now() - started;
+      timers.push(setTimeout(morph, Math.max(0, MIN_HOLD_MS - elapsed)));
+    };
+
+    if (document.readyState === 'complete') {
+      morphWhenReadable();
+    } else {
+      window.addEventListener('load', morphWhenReadable, { once: true });
+      // Never stuck: morph anyway if an asset hangs.
+      timers.push(setTimeout(morph, MAX_WAIT_MS));
+    }
+
+    return () => {
+      timers.forEach(clearTimeout);
+      window.removeEventListener('load', morphWhenReadable);
+      document.body.style.overflow = previousOverflow;
+    };
   }, []);
-  if (phase === 'hidden') return null;
+
+  useEffect(() => {
+    if (phase === 'leave' || phase === 'done') {
+      document.body.style.overflow = '';
+    }
+  }, [phase]);
+
+  if (phase === 'done') return null;
   return (
-    <div className={`${styles.wrap} ${phase === 'leave' ? styles.leave : ''}`} aria-hidden="true">
-      <div className={styles.stage}>
+    <div
+      className={`${styles.wrap} ${styles[phase]}`}
+      data-loader-phase={phase}
+      role="status"
+      aria-label="Loading KV Auto Care"
+    >
+      <div className={styles.stage} aria-hidden="true">
         <span className={styles.autoCare}>AUTO CARE</span>
         <span className={styles.word}>
           {WORD.split('').map((ch, i) => {
             const keep = ch === 'K' || ch === 'V';
             return (
-              <span key={i} className={keep ? styles.keep : styles.mid}
-                style={{ animationDelay: keep ? '0ms' : `${380 + i * 18}ms` }}>
+              <span
+                key={i}
+                className={keep ? styles.keep : styles.mid}
+                style={{ animationDelay: keep ? '0ms' : `${90 + i * 22}ms` }}
+              >
                 {ch}
               </span>
             );
           })}
         </span>
       </div>
-      <div className={styles.track}><span className={styles.bar} /></div>
+      <div className={styles.track} aria-hidden="true"><span className={styles.bar} /></div>
     </div>
   );
 }

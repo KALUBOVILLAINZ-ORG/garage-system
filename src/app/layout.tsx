@@ -3,9 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from './providers';
 import { AppNav } from '@/components/app-nav';
-import { AutoLineArt } from '@/components/auto-line-art';
+import { CarBackground3D } from '@/components/car-background-3d';
 import { BrandLoader } from '@/components/brand-loader';
-import { SmokeTrail } from '@/components/smoke-trail';
+import { SmokeTrailLazy } from '@/components/smoke-trail-lazy';
 import { ServiceWorker } from '@/components/service-worker';
 import { garage } from '@/config/garage';
 import Link from "next/link";
@@ -38,9 +38,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Providers>
           <ServiceWorker />
-          <AutoLineArt />
+          <CarBackground3D />
           <BrandLoader />
-          <SmokeTrail />
+          <SmokeTrailLazy />
           <AppNav />
           {children}
           <footer style={{ padding: '24px', textAlign: 'center', fontSize: '0.85rem' }}>

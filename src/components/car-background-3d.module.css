@@ -1,0 +1,14 @@
+.wrap{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.gradient{position:absolute;inset:0;background:radial-gradient(72rem 40rem at 80% -14%,rgba(48,104,158,.34),transparent 62%),radial-gradient(52rem 34rem at 6% 92%,rgba(30,72,118,.26),transparent 64%),linear-gradient(180deg,#0d1522 0%,#101722 48%,#0a111c 100%)}
+.glow{position:absolute;right:-6%;top:26%;width:62vw;height:62vw;max-width:880px;max-height:880px;border-radius:50%;background:radial-gradient(circle,rgba(64,138,196,.22),transparent 64%);filter:blur(10px)}
+.canvasMount{position:absolute;inset:0;opacity:.92}
+.canvasMount canvas{display:block;width:100%;height:100%}
+.calm .canvasMount{opacity:.42}
+.calm .glow{opacity:.5}
+.vignette{position:absolute;inset:0;background:radial-gradient(122% 92% at 50% 42%,transparent 56%,rgba(4,8,14,.5) 100%)}
+@media (max-width:720px){
+  .glow{right:-30%;top:38%;width:110vw;height:110vw}
+  .canvasMount{opacity:.68}
+  .calm .canvasMount{opacity:.36}
+}
+@media print{.wrap{display:none}}

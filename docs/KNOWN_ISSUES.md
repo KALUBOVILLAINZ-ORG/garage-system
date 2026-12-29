@@ -22,7 +22,7 @@ sync in both directions.
 
 ## Open — unverified (not yet proven)
 
-- [ ] **Effects redesign visual check.** Cinematic bokeh/rain/grain background, brand loader, smoke pointer trail, pinned service showcase and blur-word statement need desktop + phone visual verdict; tune opacity/intensity after review.
+- [ ] **3D background + loader visual verdict.** Bokeh/rain/grain/line-art layers removed; background is now a real Three.js 3D coupe (geometry body/cabin/wheels, rim light, ground grid) behind a clean deep-blue gradient. Loader waits on KALUBOVILLAINZ until window load, then morphs to KV AUTO CARE, every full load. Headless screenshots checked desktop + mobile; final intensity/framing verdict on real devices still open. Old `auto-line-art` files are re-export/comment shims (snapshot pushes cannot delete); remove in a normal git session. Pinned showcase panel still uses simple line art and may want the same upgrade.
 
 - [x] **Hydration mismatch fixed.** Root cause: locale/storage/date
   state could differ between server HTML and first client render
@@ -165,6 +165,6 @@ sync in both directions.
   email/phone/WhatsApp and response-time expectations before launch.
   Support inbox at `/staff/support`; migration 010 adds the table.
 - [ ] **Softer palette needs a visual check** on desktop + phone
-  (bluish slate/ice/steel-blue + automobile line-art background, AA-checked tokens). Confirm
+  (bluish slate/ice/steel-blue + 3D car background, AA-checked tokens). Confirm
   it reads premium and is easier on the eyes; Sinhala support/login
   strings need native-speaker review like the rest.

@@ -84,5 +84,6 @@ button:focus-visible {
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* content sits above the fixed line-art background */
+/* content sits above the fixed 3D background */
+main h1, main h2, main h3 { color: var(--text); }
 main, footer { position: relative; z-index: 1; }
