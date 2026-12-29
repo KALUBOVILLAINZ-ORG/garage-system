@@ -22,6 +22,8 @@ sync in both directions.
 
 ## Open — unverified (not yet proven)
 
+- [ ] **Effects redesign visual check.** Cinematic bokeh/rain/grain background, brand loader, smoke pointer trail, pinned service showcase and blur-word statement need desktop + phone visual verdict; tune opacity/intensity after review.
+
 - [x] **Hydration mismatch fixed.** Root cause: locale/storage/date
   state could differ between server HTML and first client render
   (nav label reported as server "Customer Portal" vs client "Portal").

@@ -7,6 +7,8 @@ import { formatDuration, formatPrice } from '@/lib/format';
 import styles from './home.module.css';
 import { useLocale } from '@/components/locale-provider';
 import { SERVICE_MESSAGE_KEYS } from '@/lib/i18n';
+import { ServiceShowcase } from '@/components/service-showcase';
+import { BlurWords } from '@/components/blur-words';
 
 
 
@@ -17,6 +19,7 @@ export function HomeClient() {
   return (
     <main id="main-content">
       <section className={styles.hero}>
+        <span className={styles.heroGhost} aria-hidden="true">KV</span>
         <Reveal>
           <p className={styles.eyebrow}>{garage.name} — Colombo</p>
           <h1 className={styles.title}>
@@ -49,6 +52,12 @@ export function HomeClient() {
             <span>{garage.address}</span>
           </div>
         </Reveal>
+      </section>
+      <div className={styles.arcWipe} aria-hidden="true" />
+      <ServiceShowcase />
+      <section className={styles.statement}>
+        <span className={styles.sectionIndex}>—</span>
+        <BlurWords text="Book online. Track every stage. Collect with confidence." />
       </section>
       <section className={styles.section}>
         <Reveal>

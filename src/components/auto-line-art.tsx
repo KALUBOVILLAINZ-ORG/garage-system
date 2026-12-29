@@ -51,8 +51,29 @@ export function AutoLineArt() {
     };
   }, []);
 
+  const drops = Array.from({ length: 70 }, (_, i) => {
+    const x = ((i * 173) % 1200) + ((i * 37) % 40);
+    const y = ((i * 269) % 800) + ((i * 53) % 30);
+    const r = 1.4 + ((i * 29) % 10) / 3.2;
+    return { x, y, r, o: 0.18 + ((i * 17) % 10) / 22, streak: i % 11 === 0 };
+  });
   return (
     <div ref={ref} className={`${styles.wrap} ${calm ? styles.calm : ''}`} aria-hidden="true">
+      <div className={styles.atmosphere} />
+      <div className={`${styles.bokeh} ${styles.bokehA}`} />
+      <div className={`${styles.bokeh} ${styles.bokehB}`} />
+      <div className={`${styles.bokeh} ${styles.bokehC}`} />
+      <div className={`${styles.bokeh} ${styles.bokehD}`} />
+      <div className={styles.ghost}>KV</div>
+      <svg className={styles.rain} viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" focusable="false">
+        {drops.map((d, i) => (
+          <g key={i} opacity={d.o}>
+            <circle cx={d.x} cy={d.y} r={d.r} fill="rgba(190,220,248,.5)" />
+            <circle cx={d.x - d.r * .35} cy={d.y - d.r * .35} r={d.r * .32} fill="rgba(255,255,255,.85)" />
+            {d.streak ? <path d={`M${d.x} ${d.y + d.r} q2 26 -2 52`} stroke="rgba(190,220,248,.45)" fill="none" strokeWidth="1.4" /> : null}
+          </g>
+        ))}
+      </svg>
       {/* back layer: blueprint grid + gear */}
       <svg className={`${styles.layer} ${styles.back}`} viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" focusable="false">
         <g fill="none" stroke="currentColor" strokeWidth="1">
@@ -93,6 +114,8 @@ export function AutoLineArt() {
           <path d="M0 664 H1200" opacity="0.35" />
         </g>
       </svg>
+      <div className={styles.grain} />
+      <div className={styles.vignette} />
     </div>
   );
 }

@@ -4,6 +4,8 @@ import "./globals.css";
 import { Providers } from './providers';
 import { AppNav } from '@/components/app-nav';
 import { AutoLineArt } from '@/components/auto-line-art';
+import { BrandLoader } from '@/components/brand-loader';
+import { SmokeTrail } from '@/components/smoke-trail';
 import { ServiceWorker } from '@/components/service-worker';
 import { garage } from '@/config/garage';
 import Link from "next/link";
@@ -37,6 +39,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>
           <ServiceWorker />
           <AutoLineArt />
+          <BrandLoader />
+          <SmokeTrail />
           <AppNav />
           {children}
           <footer style={{ padding: '24px', textAlign: 'center', fontSize: '0.85rem' }}>

@@ -6,9 +6,7 @@
   flex-direction: column;
   justify-content: flex-end;
   padding: 2rem 1.25rem 3rem;
-  background:
-    radial-gradient(60rem 30rem at 80% -10%, rgba(79, 131, 184, 0.22), transparent 60%),
-    var(--bg);
+  background:transparent;
 }
 
 .eyebrow {
@@ -263,3 +261,9 @@
   .stats { grid-template-columns: repeat(4, 1fr); }
 }
 .hero > *:not(svg) { position: relative; z-index: 1; }
+
+.heroGhost{position:absolute;right:-.06em;top:4%;font-size:min(38vw,32rem);font-weight:900;line-height:.8;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px rgba(159,195,232,.16);pointer-events:none;user-select:none}
+.arcWipe{height:90px;margin-top:-45px;position:relative;z-index:1;background:radial-gradient(120% 190% at 50% 115%,transparent 62%,rgba(159,195,232,.14) 63%,transparent 66%);border-top:1px solid var(--line)}
+.statement{padding:5rem 1.25rem;display:flex;gap:1.2rem;align-items:flex-start}
+@media(min-width:1024px){.statement{padding:7rem 3rem}}
+.section,.statement,.footerCta{position:relative;z-index:1}
