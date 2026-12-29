@@ -18,11 +18,16 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
  * See docs/ASSETS.md.
  */
 export const MODEL_CHUNKS = [
-  { iv: 'jHtRHZTvp9GoJsBR', bytes: 262160 },
-  { iv: '2YBydSBVDDwB3Wri', bytes: 262160 },
-  { iv: 'F+yvTmnLW88eXyOt', bytes: 262160 },
-  { iv: 'LdRCmWriU/OVTE85', bytes: 262160 },
-  { iv: 'qTYjEJz0nSQ3t26J', bytes: 8952 },
+  { iv: 'VF72OpowPY8dkt+j', bytes: 262160 },
+  { iv: 'HvWEyWCNFvtTtsMS', bytes: 262160 },
+  { iv: 'xIcblxiwhGRT6oI+', bytes: 262160 },
+  { iv: 'WVeZsMUSDgqytQOd', bytes: 262160 },
+  { iv: 'EFh85n7KW86l2MJT', bytes: 262160 },
+  { iv: 'Jt8WXVPr5CuFoNrq', bytes: 262160 },
+  { iv: 'kFQ5QIhomemcd9uO', bytes: 262160 },
+  { iv: 'PWKYydFpPtzbCoDl', bytes: 262160 },
+  { iv: 'W6QwGXEphyYLOeOI', bytes: 262160 },
+  { iv: '7knaDZaRAo7mgrKx', bytes: 200072 },
 ] as const;
 
 const TOKEN_TTL_MS = 60_000;

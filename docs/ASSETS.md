@@ -7,24 +7,27 @@
   https://sketchfab.com/3d-models/original-design-concept-car-2006-5b182b6c298f4431b0f13175f021679b
 - License: Sketchfab **Free Standard** license:
   https://sketchfab.com/licenses
-- Credit: footer line plus the `/credits` page credit Negitropic with
-  model and license links.
+- Credit: the `/credits` page (linked from the footer) credits
+  Negitropic with model and license links. The footer itself carries
+  only the Credits link.
 - The standard license permits commercial and promotional use and
   modification. It does **not** permit making the asset available as a
   stand-alone downloadable or extractable file, and trademark releases
   are not granted.
 - Mitigations applied:
   - Only an optimized derivative is in this repository
-    (meshopt-compressed GLB, ~1.1 MB, simplified from ~567k to ~186k
-    triangles, interior/engine/badge meshes stripped, materials
-    recolored to the site palette). The original FBX and source
+    (meshopt-compressed GLB, ~2.5 MB, near-original ~547k triangles
+    with original smooth vertex normals preserved — no mesh
+    simplification, which visibly deformed panels; only
+    interior/engine/badge meshes stripped, materials recolored to
+    the site palette). The original FBX and source
     textures are never committed or served.
   - The branded tire sidewall texture was removed; tires use plain
     dark rubber material. The badge/logo mesh was removed.
   - The model is served only as part of the site experience
     (background scene), never offered as a download.
-  - Site terms (footer) prohibit extracting, republishing or reusing
-    the site's 3D assets.
+  - Site terms on the `/credits` page prohibit extracting,
+    republishing or reusing the site's 3D assets.
 - Do not redistribute the model, add it to asset packs, or claim
   authorship of the model.
 
